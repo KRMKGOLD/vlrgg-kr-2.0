@@ -42,7 +42,7 @@ import vlrggmobile.app.shared.generated.resources.Res
 import vlrggmobile.app.shared.generated.resources.ic_star_fill
 
 /**
- * Favorite tile (`DESIGN.md` 8.2, `.fig` `PLXGm`): the whole tile opens the team detail and the
+ * Favorite tile (`DESIGN.md` 8.2, `.fig` `C / Favorite tile`): the whole tile opens the team detail and the
  * 48dp star is a separate removal target. Text wraps instead of truncating, so the tile grows
  * with the font scale; [modifier] lands on the tile target.
  *

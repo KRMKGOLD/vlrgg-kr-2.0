@@ -55,7 +55,7 @@
 - 간격은 4·8·12·16·20·24·32, 화면 좌우 여백은 16dp, 섹션 사이는 8dp다. 터치 영역은 최소 48dp다.
 - 아이콘은 [Google Material Symbols Outlined](https://fonts.google.com/icons) 원본을 굵기 400으로 쓴다. 패스 재작성, 라이브러리 혼용, 자체 제작 아이콘은 쓰지 않는다.
 - 하단 탭은 `newspaper`, `scoreboard`, `person`, `trophy`, `info`다. 선택 상태는 ink 아이콘, 빨간 2dp 막대, 굵은 라벨로 표시한다.
-- Pencil의 Material Symbols 라이브러리는 FILL 축을 지원하지 않는다. 그래서 즐겨찾기 ON 별만 Google Fonts가 배포하는 공식 `star` FILL 1 SVG를 수정 없이 컴포넌트(`C / Icon star · Material Symbols Outlined FILL 1`)로 넣었다.
+- 채택 당시(2026-11-05) Pencil의 Material Symbols 라이브러리는 FILL 축을 지원하지 않았다. 그래서 즐겨찾기 ON 별만 Google Fonts가 배포하는 공식 `star` FILL 1 SVG를 수정 없이 컴포넌트(`C / Icon star · Material Symbols Outlined FILL 1`)로 넣었다. 이 컴포넌트는 `.fig`로 옮긴 뒤에도 vector component로 남아 있다.
 - 외부 링크는 `arrow_outward`(↗), 앱 안 이동은 `chevron_right`다.
 
 ## 컴포넌트
@@ -178,7 +178,7 @@
 - **검증:** 원본 JSON을 직접 읽어 6,853개 노드를 이름·텍스트·글꼴·색·레이아웃·변수 바인딩·컴포넌트 참조까지 대조했고 불일치는 0이다. 보드와 아이콘 컴포넌트 PNG 137장 중 135장은 픽셀이 같고, 나머지 2장(`70-1`·`70-2`)은 아래 앱 아이콘 복원 때문에 다르다.
 - **복구:** 끊긴 component 참조 48개, 아이콘 색 토큰 바인딩 912개, font 토큰 바인딩, radius override를 되살렸고 앱 아이콘 이미지는 `.fig`에 내장했다. 이미지가 `.fig` 안에 있어 외부 상대 경로가 필요 없다.
 - **한계:** OpenPencil은 `.pen`의 상위 경로 상대 이미지(`../app-icon/play-icon-512.png`)를 열 때 빠뜨린다. `resize`가 중첩 instance에 적용되지 않는 경우가 있다.
-- **편집:** 앱에서 직접 고치거나 `openpencil eval docs/design/fig/vlrgg-mobile-v3.fig -w`(Figma plugin API)로 고친다. 저장한 뒤 다시 열어 값을 확인하고, 중첩 instance 크기는 `resize` 결과를 믿지 않고 읽어 본다. 스칼라 변수 바인딩을 떼려면 `openpencil.unbindVariable(node, field)`가 필요할 수 있다.
+- **편집:** 앱에서 직접 고치거나 `openpencil eval docs/design/fig/vlrgg-mobile-v3.fig -w --stdin < script.js`(Figma plugin API, 코드는 `--stdin` 또는 `--code`로 넘긴다)로 고친다. 저장한 뒤 다시 열어 값을 확인하고, 중첩 instance 크기는 `resize` 결과를 믿지 않고 읽어 본다. 스칼라 변수 바인딩을 떼려면 `openpencil.unbindVariable(node, field)`가 필요할 수 있다.
 - **린트:** 오류 0, 경고 20(최소 글자 크기 14, 터치 대상 6). 변환 전부터 있던 경고라 이번에 고치지 않았다.
 
 ## 다음 단계
