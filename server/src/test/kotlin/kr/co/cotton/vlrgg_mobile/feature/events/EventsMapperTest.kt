@@ -62,6 +62,7 @@ class EventsMapperTest {
                         status = EventMatchStatusSource.POSTPONED,
                         timeLabel = "TBD",
                         time = null,
+                        date = null,
                         relativeTimeLabel = null,
                         homeTeam = EventMatchTeamSource("Alpha"),
                         awayTeam = EventMatchTeamSource("Bravo"),
@@ -74,6 +75,7 @@ class EventsMapperTest {
                         status = EventMatchStatusSource.UPCOMING,
                         timeLabel = "8:00 PM",
                         time = "20:00",
+                        date = "2026-05-01",
                         relativeTimeLabel = "1d 3h",
                         homeTeam = EventMatchTeamSource("Charlie"),
                         awayTeam = EventMatchTeamSource("Delta"),
@@ -91,6 +93,8 @@ class EventsMapperTest {
         assertNull(response.time)
         assertEquals("8:00 PM", responses.last().timeLabel)
         assertEquals("20:00", responses.last().time)
+        assertNull(response.date)
+        assertEquals("2026-05-01", responses.last().date)
         assertEquals("Masters Seoul", response.event.name)
         assertEquals("100", response.event.id)
         assertNull(response.event.series)

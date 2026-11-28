@@ -44,6 +44,7 @@ internal data class EventMatchSource(
     val status: EventMatchStatusSource,
     val timeLabel: String,
     val time: String?,
+    val date: String?,
     val relativeTimeLabel: String?,
     val homeTeam: EventMatchTeamSource,
     val awayTeam: EventMatchTeamSource,

@@ -7,6 +7,7 @@ import kr.co.cotton.vlrgg_mobile.common.scraping.parseSource
 import kr.co.cotton.vlrgg_mobile.common.scraping.requiredText
 import kr.co.cotton.vlrgg_mobile.common.scraping.sourceStructureError
 import kr.co.cotton.vlrgg_mobile.common.scraping.toPublicImageUrl
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrDisplayDateOrNull
 import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrDisplayTimeOrNull
 import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrEventDetailPeriodOrNull
 import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrEventListPeriodOrNull
@@ -134,6 +135,7 @@ internal class EventsParser {
             status = card.requiredText(MATCH_STATUS_SELECTOR, "Match status is missing.").toMatchStatus(),
             timeLabel = timeLabel,
             time = timeLabel.toVlrDisplayTimeOrNull(),
+            date = card.dateGroupDateOrNull(),
             relativeTimeLabel = card.selectFirst(MATCH_RELATIVE_TIME_SELECTOR)?.normalizedText().orNullIfBlank(),
             homeTeam = parseMatchTeam(teams[HOME_TEAM_INDEX]),
             awayTeam = parseMatchTeam(teams[AWAY_TEAM_INDEX]),
@@ -146,6 +148,17 @@ internal class EventsParser {
             ),
         )
     }
+
+    /**
+     * Reads the `div.wf-label.mod-large` date group right before the `.wf-card` holding this match, the same
+     * layout and rule as the Matches list. Any other structure leaves only this match's date null.
+     */
+    private fun Element.dateGroupDateOrNull(): String? = parents()
+        .firstOrNull { ancestor -> ancestor.hasClass(MATCH_GROUP_CARD_CLASS) }
+        ?.previousElementSibling()
+        ?.takeIf { label -> label.`is`(MATCH_DATE_GROUP_SELECTOR) }
+        ?.ownText()
+        ?.toVlrDisplayDateOrNull()
 
     private fun parseMatchTeam(team: Element): EventMatchTeamSource = EventMatchTeamSource(
         name = team.requiredText(TEAM_NAME_SELECTOR, "Match team name is missing."),
@@ -275,6 +288,8 @@ internal class EventsParser {
         const val EVENT_META_VALUE_SELECTOR = ".value"
         const val EVENT_MATCH_COUNT_SELECTOR = "a[href^='/event/matches/'] sup"
         const val MATCH_CARD_SELECTOR = "a.match-item[href]"
+        const val MATCH_GROUP_CARD_CLASS = "wf-card"
+        const val MATCH_DATE_GROUP_SELECTOR = "div.wf-label.mod-large"
         const val MATCH_TEAM_SELECTOR = ".match-item-vs-team"
         const val MATCH_TIME_SELECTOR = ".match-item-time"
         const val MATCH_RELATIVE_TIME_SELECTOR = ".ml-eta"

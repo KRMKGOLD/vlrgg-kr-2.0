@@ -133,11 +133,31 @@ class EventsParserTest {
         assertEquals("1d 3h", result.matches.last().relativeTimeLabel)
         assertEquals(listOf("5:00 PM", "8:00 PM"), result.matches.map { it.timeLabel })
         assertEquals(listOf("17:00", "20:00"), result.matches.map { it.time })
+        assertEquals(listOf("2026-05-01", "2026-05-01"), result.matches.map { it.date })
         assertEquals("Masters Seoul", result.matches.first().event.name)
         assertEquals("100", result.matches.first().event.id)
         assertEquals("Playoffs Upper Final", result.matches.first().event.series)
         assertEquals("Group Stage Week 1", result.matches.last().event.series)
         assertTrue(empty.matches.isEmpty())
+    }
+
+    @Test
+    fun `event matches read each item date from its date group and keep source order`() {
+        val result = parser.parseEventMatches(fixture("event-matches-date-groups.html"), "100")
+
+        assertEquals(listOf("601", "602", "603", "604", "605"), result.matches.map { it.id })
+        assertEquals(
+            listOf("2026-05-11", "2026-05-11", "2026-05-12", null, null),
+            result.matches.map { it.date },
+        )
+    }
+
+    @Test
+    fun `event matches without date group labels keep parsing with null dates`() {
+        val result = parser.parseEventMatches(fixture("event-matches-statuses.html"), "100")
+
+        assertTrue(result.matches.isNotEmpty())
+        assertTrue(result.matches.all { it.date == null })
     }
 
     @Test

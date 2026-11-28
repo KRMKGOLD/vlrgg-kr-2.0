@@ -34,6 +34,7 @@ internal class EventsMapper {
                 status = match.status.toResponse(),
                 timeLabel = match.timeLabel,
                 time = match.time,
+                date = match.date,
                 relativeTimeLabel = match.relativeTimeLabel,
                 homeTeam = MatchTeamResponse(name = match.homeTeam.name),
                 awayTeam = MatchTeamResponse(name = match.awayTeam.name),

@@ -67,6 +67,9 @@ class EventsRoutesTest {
         assertEquals(JsonPrimitive("--05-01"), detail["startDate"])
         assertEquals(JsonPrimitive("--05-20"), detail["endDate"])
 
+        val matches = client.get("/api/v1/events/100/matches").jsonBody().getValue("items").jsonArray.map { it.jsonObject }
+        assertEquals(listOf(JsonPrimitive("2026-05-01"), JsonPrimitive("2026-05-01")), matches.map { it["date"] })
+
         val news = client.get("/api/v1/events/100/news").jsonBody().getValue("items").jsonArray.single().jsonObject
 
         assertEquals(JsonPrimitive("2026/05/20"), news["publishedAt"])
