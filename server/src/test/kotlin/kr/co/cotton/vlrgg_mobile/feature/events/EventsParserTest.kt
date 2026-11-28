@@ -14,12 +14,64 @@ class EventsParserTest {
         assertEquals(4, result.events.size)
         assertEquals(EventStatusSource.ONGOING, result.events.single { it.id == "100" }.status)
         assertEquals("May 1—20", result.events.single { it.id == "100" }.dateLabel)
+        assertEquals("--05-01", result.events.single { it.id == "100" }.startDate)
+        assertEquals("--05-20", result.events.single { it.id == "100" }.endDate)
         assertEquals("kr", result.events.single { it.id == "100" }.regionCode)
         assertEquals("https://owcdn.net/img/masters.png", result.events.single { it.id == "100" }.imageUrl)
         assertEquals(EventStatusSource.UPCOMING, result.events.single { it.id == "200" }.status)
         assertEquals(EventStatusSource.COMPLETED, result.events.single { it.id == "300" }.status)
         assertEquals(EventStatusSource.PAUSED, result.events.single { it.id == "400" }.status)
         assertTrue(empty.events.isEmpty())
+    }
+
+    @Test
+    fun `event list period fills both dates only for the four list forms and keeps the source label`() {
+        val events = parser.parseEventList(fixture("event-list-date-variants.html")).events.associateBy { it.id }
+        val expected = mapOf(
+            "501" to Triple("Nov 5—16", "--11-05", "--11-16"),
+            "502" to Triple("Sep 13—Dec 25", "--09-13", "--12-25"),
+            "503" to Triple("Dec 17", "--12-17", "--12-17"),
+            "504" to Triple("Nov 1—TBD", "--11-01", null),
+            "505" to Triple("Feb 29", "--02-29", "--02-29"),
+            "506" to Triple("Feb 30—Mar 2", null, null),
+            "507" to Triple("Apr 1—31", null, null),
+            "508" to Triple("Sept 13—Dec 25", null, null),
+            "509" to Triple("TBD", null, null),
+            "510" to Triple("May 1 – May 20, 2026", null, null),
+        )
+
+        assertEquals(expected.keys, events.keys)
+        expected.forEach { (id, values) ->
+            val event = events.getValue(id)
+            assertEquals(values.first, event.dateLabel, id)
+            assertEquals(values.second, event.startDate, id)
+            assertEquals(values.third, event.endDate, id)
+        }
+    }
+
+    @Test
+    fun `event detail period accepts the verified detail forms and leaves other forms null`() {
+        val html = fixture("event-detail.html")
+        val sourceLabel = "May 1 – May 20, 2026"
+        assertTrue(html.contains(sourceLabel))
+        mapOf(
+            "Sep 13 – Dec 25, 2026" to ("--09-13" to "--12-25"),
+            "May 11 – Jun 1, 2026" to ("--05-11" to "--06-01"),
+            "Nov 22–28, 2026" to ("--11-22" to "--11-28"),
+            "Dec 17, 2026" to ("--12-17" to "--12-17"),
+            "Dec 28, 2026 – Jan 5, 2027" to (null to null),
+            "Nov 1 – TBD, 2027" to (null to null),
+            "Nov 1—TBD" to (null to null),
+            "Feb 30 – Mar 2, 2026" to (null to null),
+            "Sep 13 – Dec 25" to (null to null),
+            "TBD" to (null to null),
+        ).forEach { (label, dates) ->
+            val result = parser.parseEventDetail(html.replace(sourceLabel, label), eventId = "100")
+
+            assertEquals(label, result.dateLabel, label)
+            assertEquals(dates.first, result.startDate, label)
+            assertEquals(dates.second, result.endDate, label)
+        }
     }
 
     @Test
@@ -37,6 +89,8 @@ class EventsParserTest {
         assertEquals("Masters Seoul", result.name)
         assertNull(result.status)
         assertEquals("May 1 – May 20, 2026", result.dateLabel)
+        assertEquals("--05-01", result.startDate)
+        assertEquals("--05-20", result.endDate)
         assertEquals("Seoul", result.location)
         assertEquals("Valorant Champions Tour 2026", result.series)
         assertEquals("International competition.", result.description)

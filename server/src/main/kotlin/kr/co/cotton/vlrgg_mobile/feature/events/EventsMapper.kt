@@ -19,6 +19,8 @@ internal class EventsMapper {
         name = source.name,
         status = source.status?.toResponse(),
         dateLabel = source.dateLabel,
+        startDate = source.startDate,
+        endDate = source.endDate,
         location = source.location,
         series = source.series,
         description = source.description,
@@ -87,6 +89,8 @@ internal class EventsMapper {
         name = source.name,
         status = source.status.toResponse(),
         dateLabel = source.dateLabel,
+        startDate = source.startDate,
+        endDate = source.endDate,
         regionCode = source.regionCode,
         imageUrl = source.imageUrl,
     )

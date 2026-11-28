@@ -31,6 +31,8 @@ internal data class SeriesEventSource(
     val name: String,
     val status: SeriesEventStatusSource,
     val dateLabel: String?,
+    val startDate: String?,
+    val endDate: String?,
     val regionCode: String?,
     val imageUrl: String?,
 )

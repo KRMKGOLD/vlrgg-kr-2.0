@@ -20,6 +20,8 @@ class SeriesParserTest {
             source.events.map(SeriesEventSource::status),
         )
         assertEquals("Jul 1—10", source.events.first().dateLabel)
+        assertEquals("--07-01", source.events.first().startDate)
+        assertEquals("--07-10", source.events.first().endDate)
         assertEquals("kr", source.events.first().regionCode)
         assertEquals("https://www.vlr.gg/img/first.png", source.events.first().imageUrl)
     }
@@ -37,6 +39,8 @@ class SeriesParserTest {
         assertEquals("Valorant Champions 2026", first.name)
         assertEquals(SeriesEventStatusSource.COMPLETED, first.status)
         assertEquals("Sep 24—Oct 19", first.dateLabel)
+        assertEquals("--09-24", first.startDate)
+        assertEquals("--10-19", first.endDate)
         assertEquals("cn", first.regionCode)
         assertEquals("https://owcdn.net/img/692fc60a022bb.png", first.imageUrl)
     }

@@ -6,6 +6,7 @@ import kr.co.cotton.vlrgg_mobile.common.scraping.parseSource
 import kr.co.cotton.vlrgg_mobile.common.scraping.requiredText
 import kr.co.cotton.vlrgg_mobile.common.scraping.sourceStructureError
 import kr.co.cotton.vlrgg_mobile.common.scraping.toPublicImageUrl
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrEventListPeriodOrNull
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 
@@ -48,16 +49,22 @@ internal class SeriesParser {
         return cards.map(::parseEvent)
     }
 
-    private fun parseEvent(card: Element): SeriesEventSource = SeriesEventSource(
-        id = card.attr("href").matchedId(EVENT_PATH_PATTERN)
-            ?: sourceStructureError("Series event identifier is missing."),
-        name = card.requiredText(SERIES_EVENT_NAME_SELECTOR, "Series event name is missing."),
-        status = card.selectFirst(SERIES_EVENT_STATUS_SELECTOR)?.toSeriesEventStatus()
-            ?: sourceStructureError("Series event status is missing."),
-        dateLabel = card.selectFirst(SERIES_EVENT_DATE_SELECTOR)?.ownNormalizedTextOrNull(),
-        regionCode = card.selectFirst(SERIES_EVENT_REGION_FLAG_SELECTOR)?.regionCode(),
-        imageUrl = card.selectFirst(SERIES_EVENT_IMAGE_SELECTOR)?.attr("src")?.toPublicImageUrl(),
-    )
+    private fun parseEvent(card: Element): SeriesEventSource {
+        val dateLabel = card.selectFirst(SERIES_EVENT_DATE_SELECTOR)?.ownNormalizedTextOrNull()
+        val period = dateLabel?.toVlrEventListPeriodOrNull()
+        return SeriesEventSource(
+            id = card.attr("href").matchedId(EVENT_PATH_PATTERN)
+                ?: sourceStructureError("Series event identifier is missing."),
+            name = card.requiredText(SERIES_EVENT_NAME_SELECTOR, "Series event name is missing."),
+            status = card.selectFirst(SERIES_EVENT_STATUS_SELECTOR)?.toSeriesEventStatus()
+                ?: sourceStructureError("Series event status is missing."),
+            dateLabel = dateLabel,
+            startDate = period?.startDate,
+            endDate = period?.endDate,
+            regionCode = card.selectFirst(SERIES_EVENT_REGION_FLAG_SELECTOR)?.regionCode(),
+            imageUrl = card.selectFirst(SERIES_EVENT_IMAGE_SELECTOR)?.attr("src")?.toPublicImageUrl(),
+        )
+    }
 
     private fun Element.hasUnambiguousRecognizedSectionStatus(): Boolean = classNames()
         .filter { it == UPCOMING_SECTION_CLASS || it == COMPLETED_SECTION_CLASS }

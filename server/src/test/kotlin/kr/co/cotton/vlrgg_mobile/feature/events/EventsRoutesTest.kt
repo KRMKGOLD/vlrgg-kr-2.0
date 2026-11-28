@@ -7,6 +7,7 @@ import io.ktor.server.application.*
 import io.ktor.server.routing.*
 import io.ktor.server.testing.*
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
@@ -51,6 +52,20 @@ class EventsRoutesTest {
     @Test
     fun `event routes serialize structured display dates next to the source text`() = testApplication {
         application { module(eventsService = createEventsService(fixtureTransport())) }
+
+        val ongoing = client.get("/api/v1/events").jsonBody().getValue("ongoing").jsonArray.single().jsonObject
+        val upcoming = client.get("/api/v1/events").jsonBody().getValue("upcoming").jsonArray.single().jsonObject
+        assertEquals(JsonPrimitive("May 1—20"), ongoing["dateLabel"])
+        assertEquals(JsonPrimitive("--05-01"), ongoing["startDate"])
+        assertEquals(JsonPrimitive("--05-20"), ongoing["endDate"])
+        assertEquals(JsonNull, upcoming["dateLabel"])
+        assertEquals(JsonNull, upcoming["startDate"])
+        assertEquals(JsonNull, upcoming["endDate"])
+
+        val detail = client.get("/api/v1/events/100").jsonBody()
+        assertEquals(JsonPrimitive("May 1 – May 20, 2026"), detail["dateLabel"])
+        assertEquals(JsonPrimitive("--05-01"), detail["startDate"])
+        assertEquals(JsonPrimitive("--05-20"), detail["endDate"])
 
         val news = client.get("/api/v1/events/100/news").jsonBody().getValue("items").jsonArray.single().jsonObject
 

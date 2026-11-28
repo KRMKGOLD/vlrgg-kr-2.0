@@ -8,6 +8,8 @@ import kr.co.cotton.vlrgg_mobile.common.scraping.requiredText
 import kr.co.cotton.vlrgg_mobile.common.scraping.sourceStructureError
 import kr.co.cotton.vlrgg_mobile.common.scraping.toPublicImageUrl
 import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrDisplayTimeOrNull
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrEventDetailPeriodOrNull
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrEventListPeriodOrNull
 import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrPublishedDateOrNull
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -35,12 +37,16 @@ internal class EventsParser {
     fun parseEventDetail(html: String, eventId: String): EventDetailSource = parseSafely(html) { document ->
         val header = document.selectFirst(EVENT_HEADER_SELECTOR)
             ?: sourceStructureError("Event header is missing.")
+        val dateLabel = header.metaValue("Dates")
+        val period = dateLabel?.toVlrEventDetailPeriodOrNull()
 
         EventDetailSource(
             id = eventId,
             name = header.requiredText(EVENT_NAME_SELECTOR, "Event name is missing."),
             status = header.selectFirst(EVENT_STATUS_SELECTOR)?.statusToken()?.toEventStatus(),
-            dateLabel = header.metaValue("Dates"),
+            dateLabel = dateLabel,
+            startDate = period?.startDate,
+            endDate = period?.endDate,
             location = header.metaValue("Location", "Region"),
             series = header.selectFirst(EVENT_SERIES_SELECTOR)?.normalizedText().orNullIfBlank(),
             description = header.selectFirst(EVENT_DESCRIPTION_SELECTOR)?.normalizedText().orNullIfBlank(),
@@ -97,6 +103,8 @@ internal class EventsParser {
     private fun parseEventSummary(card: Element): EventSummarySource {
         val statusElement = card.selectFirst(EVENT_STATUS_SELECTOR)
             ?: sourceStructureError("Event status is missing.")
+        val dateLabel = card.selectFirst(EVENT_DATE_SELECTOR)?.ownNormalizedText().orNullIfBlank()
+        val period = dateLabel?.toVlrEventListPeriodOrNull()
 
         return EventSummarySource(
             id = card.attr("href").extractId(EVENT_PATH_PATTERN)
@@ -104,7 +112,9 @@ internal class EventsParser {
             name = card.requiredText(EVENT_LIST_NAME_SELECTOR, "Event name is missing."),
             status = statusElement.statusToken().toEventStatus()
                 ?: sourceStructureError("Event status is unsupported."),
-            dateLabel = card.selectFirst(EVENT_DATE_SELECTOR)?.ownNormalizedText().orNullIfBlank(),
+            dateLabel = dateLabel,
+            startDate = period?.startDate,
+            endDate = period?.endDate,
             regionCode = card.selectFirst(EVENT_REGION_FLAG_SELECTOR)?.regionCode(),
             imageUrl = card.selectFirst(EVENT_LIST_IMAGE_SELECTOR)?.attr("src")?.toPublicImageUrl(),
         )

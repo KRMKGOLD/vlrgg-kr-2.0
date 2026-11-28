@@ -11,10 +11,10 @@ class EventsMapperTest {
         val response = mapper.toEventListResponse(
             EventListSource(
                 events = listOf(
-                    EventSummarySource("1", "Live", EventStatusSource.ONGOING, null, null, null),
-                    EventSummarySource("2", "Next", EventStatusSource.UPCOMING, null, "kr", null),
-                    EventSummarySource("3", "Done", EventStatusSource.COMPLETED, null, null, null),
-                    EventSummarySource("4", "Paused", EventStatusSource.PAUSED, null, null, null),
+                    EventSummarySource("1", "Live", EventStatusSource.ONGOING, null, null, null, null, null),
+                    EventSummarySource("2", "Next", EventStatusSource.UPCOMING, null, null, null, "kr", null),
+                    EventSummarySource("3", "Done", EventStatusSource.COMPLETED, null, null, null, null, null),
+                    EventSummarySource("4", "Paused", EventStatusSource.PAUSED, null, null, null, null, null),
                 ),
             ),
         )
