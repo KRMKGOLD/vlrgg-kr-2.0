@@ -53,6 +53,7 @@ internal class EventsMapper {
                 title = news.title,
                 author = news.author,
                 publishedAt = news.publishedAt,
+                publishedDate = news.publishedDate,
             )
         },
     )

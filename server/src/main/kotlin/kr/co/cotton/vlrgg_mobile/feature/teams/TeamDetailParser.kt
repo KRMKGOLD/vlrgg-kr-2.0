@@ -6,6 +6,7 @@ import kr.co.cotton.vlrgg_mobile.common.scraping.parseSource
 import kr.co.cotton.vlrgg_mobile.common.scraping.requiredText
 import kr.co.cotton.vlrgg_mobile.common.scraping.sourceStructureError
 import kr.co.cotton.vlrgg_mobile.common.scraping.toPublicImageUrl
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrPublishedDateOrNull
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -183,10 +184,12 @@ internal class TeamDetailParser {
         val title = element.attr("title").normalizedTextOrNull()
             ?: element.children().firstOrNull { !it.hasClass(NEWS_DATE_CLASS) }?.normalizedTextOrNull()
             ?: sourceStructureError("News title is missing.")
+        val publishedDateText = element.selectFirst(".$NEWS_DATE_CLASS")?.normalizedTextOrNull()
         return TeamNewsSource(
             reference = reference,
             title = title,
-            publishedDateText = element.selectFirst(".$NEWS_DATE_CLASS")?.normalizedTextOrNull(),
+            publishedDateText = publishedDateText,
+            publishedDate = publishedDateText?.toVlrPublishedDateOrNull(),
         )
     }
 

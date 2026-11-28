@@ -25,6 +25,19 @@ class TeamDetailParserTest {
             listOf("700755/kiwoom-drx-releases-rookie-hermes", "672565/rrq-and-krx-eliminate-dfm"),
             source.news.map { it.reference.value },
         )
+        assertEquals(listOf("2026/06/17", "2026/05/10"), source.news.map(TeamNewsSource::publishedDateText))
+        assertEquals(listOf("2026-06-17", "2026-05-10"), source.news.map(TeamNewsSource::publishedDate))
+    }
+
+    @Test
+    fun `parser keeps Team news date text and leaves publishedDate null outside the numeric date form`() {
+        listOf("2026/02/30", "2026/6/17", "June 17, 2026x", "1 day ago").forEach { sourceText ->
+            val content = activeContent().let { it.copy(newsHtml = it.newsHtml.replace("2026/06/17", sourceText)) }
+            val news = parser.parse(content).news.first()
+
+            assertEquals(sourceText, news.publishedDateText)
+            assertNull(news.publishedDate, sourceText)
+        }
     }
 
     @Test

@@ -7,6 +7,10 @@ import io.ktor.server.application.*
 import io.ktor.server.routing.*
 import io.ktor.server.testing.*
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kr.co.cotton.vlrgg_mobile.common.http.ApiErrorCode
 import kr.co.cotton.vlrgg_mobile.common.http.ApiErrorResponse
 import kr.co.cotton.vlrgg_mobile.common.http.UpstreamNetworkFailure
@@ -42,6 +46,16 @@ class EventsRoutesTest {
             EventStatsAvailability.AVAILABLE,
             Json.decodeFromString<EventStatsResponse>(statsResponse.bodyAsText()).availability,
         )
+    }
+
+    @Test
+    fun `event routes serialize structured display dates next to the source text`() = testApplication {
+        application { module(eventsService = createEventsService(fixtureTransport())) }
+
+        val news = client.get("/api/v1/events/100/news").jsonBody().getValue("items").jsonArray.single().jsonObject
+
+        assertEquals(JsonPrimitive("2026/05/20"), news["publishedAt"])
+        assertEquals(JsonPrimitive("2026-05-20"), news["publishedDate"])
     }
 
     @Test
@@ -152,4 +166,6 @@ class EventsRoutesTest {
     private fun fixture(name: String): String = checkNotNull(
         javaClass.classLoader.getResource("events/$name"),
     ).readText()
+
+    private suspend fun HttpResponse.jsonBody(): JsonObject = Json.parseToJsonElement(bodyAsText()).jsonObject
 }

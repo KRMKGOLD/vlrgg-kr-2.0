@@ -67,6 +67,8 @@ data class EventNewsResponse(
     /** Event news pages do not always expose an author. */
     val author: String? = null,
     val publishedAt: String,
+    /** ISO-8601 local date of [publishedAt] in VLR.GG's display time zone; not an instant. */
+    val publishedDate: String? = null,
 )
 
 @Serializable

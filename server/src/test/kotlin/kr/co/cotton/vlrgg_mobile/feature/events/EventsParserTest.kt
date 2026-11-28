@@ -140,6 +140,18 @@ class EventsParserTest {
     }
 
     @Test
+    fun `event news keeps the source date text and leaves publishedDate null outside the numeric date form`() {
+        val html = fixture("event-news.html")
+
+        listOf("2026/02/30", "2026/5/20", "2026-05-20", "May 20").forEach { source ->
+            val news = parser.parseEventNews(html.replace("2026/05/20", source)).news.single()
+
+            assertEquals(source, news.publishedAt)
+            assertNull(news.publishedDate, source)
+        }
+    }
+
+    @Test
     fun `event news parses canonical references and normal empty state without inventing author`() {
         val populated = parser.parseEventNews(fixture("event-news.html"))
         val empty = parser.parseEventNews(fixture("event-news-empty.html"))
@@ -147,6 +159,7 @@ class EventsParserTest {
         assertEquals("701/masters-recap", populated.news.single().reference)
         assertEquals("Masters recap", populated.news.single().title)
         assertEquals("2026/05/20", populated.news.single().publishedAt)
+        assertEquals("2026-05-20", populated.news.single().publishedDate)
         assertNull(populated.news.single().author)
         assertTrue(empty.news.isEmpty())
     }

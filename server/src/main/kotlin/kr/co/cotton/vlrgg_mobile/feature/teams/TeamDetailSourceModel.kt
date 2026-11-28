@@ -47,4 +47,5 @@ internal data class TeamNewsSource(
     val reference: NewsReference,
     val title: String,
     val publishedDateText: String?,
+    val publishedDate: String?,
 )

@@ -8,6 +8,7 @@ import kr.co.cotton.vlrgg_mobile.common.scraping.requiredText
 import kr.co.cotton.vlrgg_mobile.common.scraping.sourceStructureError
 import kr.co.cotton.vlrgg_mobile.common.scraping.toPublicImageUrl
 import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrDisplayTimeOrNull
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrPublishedDateOrNull
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -147,11 +148,14 @@ internal class EventsParser {
             ?: item.children().firstOrNull { child -> !child.hasClass("ge-text-light") }?.normalizedText().orNullIfBlank()
             ?: sourceStructureError("News title is missing.")
 
+        val publishedAt = item.requiredText(NEWS_DATE_SELECTOR, "News publication date is missing.")
+
         return EventNewsSource(
             reference = reference,
             title = title,
             author = item.selectFirst("[data-news-author]")?.normalizedText().orNullIfBlank(),
-            publishedAt = item.requiredText(NEWS_DATE_SELECTOR, "News publication date is missing."),
+            publishedAt = publishedAt,
+            publishedDate = publishedAt.toVlrPublishedDateOrNull(),
         )
     }
 

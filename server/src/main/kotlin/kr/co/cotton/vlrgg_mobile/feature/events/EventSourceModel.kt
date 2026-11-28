@@ -76,6 +76,7 @@ internal data class EventNewsSource(
     val title: String,
     val author: String?,
     val publishedAt: String,
+    val publishedDate: String?,
 )
 
 internal sealed interface EventStatsSource {

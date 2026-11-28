@@ -43,4 +43,6 @@ internal data class TeamNewsResponse(
     val reference: String,
     val title: String,
     val publishedDateText: String?,
+    /** ISO-8601 local date of [publishedDateText] in VLR.GG's display time zone; not an instant. */
+    val publishedDate: String? = null,
 )

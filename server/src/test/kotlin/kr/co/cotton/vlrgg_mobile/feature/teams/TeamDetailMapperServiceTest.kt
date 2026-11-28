@@ -1,6 +1,10 @@
 package kr.co.cotton.vlrgg_mobile.feature.teams
 
 import io.ktor.http.*
+import io.ktor.serialization.kotlinx.json.DefaultJson
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -22,7 +26,7 @@ class TeamDetailMapperServiceTest {
                 recentMatches = emptyList(),
                 players = listOf(TeamRosterMemberSource("456", "player", null, emptyList(), "https://cdn.example/player.png")),
                 staff = listOf(TeamRosterMemberSource("457", "staff", null, emptyList())),
-                news = listOf(TeamNewsSource(NewsReference.fromPath("789", "article")!!, "Article", null)),
+                news = listOf(TeamNewsSource(NewsReference.fromPath("789", "article")!!, "Article", null, null)),
             ),
         )
 
@@ -35,6 +39,11 @@ class TeamDetailMapperServiceTest {
         assertNull(response.tag)
         assertNull(response.upcomingMatches.single().eventName)
         assertNull(response.staff.single().imageUrl)
+
+        val news = DefaultJson.encodeToJsonElement(TeamDetailResponse.serializer(), response)
+            .jsonObject.getValue("news").jsonArray.single().jsonObject
+        assertEquals(JsonNull, news["publishedDateText"])
+        assertEquals(JsonNull, news["publishedDate"])
     }
 
     @Test
