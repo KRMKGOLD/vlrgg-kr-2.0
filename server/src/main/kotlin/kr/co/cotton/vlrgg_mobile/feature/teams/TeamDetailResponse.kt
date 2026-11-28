@@ -26,6 +26,10 @@ internal data class TeamMatchResponse(
     val opponentName: String,
     val statusText: String?,
     val scheduledAtText: String?,
+    /** ISO-8601 local date of [scheduledAtText] in VLR.GG's display time zone; not an instant. */
+    val scheduledDate: String? = null,
+    /** ISO-8601 local time (`HH:mm`) of [scheduledAtText]; null alone only when the source has no time. */
+    val scheduledTime: String? = null,
 )
 
 @Serializable

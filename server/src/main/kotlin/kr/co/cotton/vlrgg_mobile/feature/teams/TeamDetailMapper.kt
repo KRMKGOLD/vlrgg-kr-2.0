@@ -23,6 +23,8 @@ internal class TeamDetailMapper {
         opponentName = opponentName,
         statusText = statusText,
         scheduledAtText = scheduledAtText,
+        scheduledDate = scheduledDate,
+        scheduledTime = scheduledTime,
     )
 
     private fun TeamRosterMemberSource.toResponse() = TeamRosterMemberResponse(

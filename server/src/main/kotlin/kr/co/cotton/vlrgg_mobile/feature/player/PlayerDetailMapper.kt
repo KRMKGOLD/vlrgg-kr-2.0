@@ -49,6 +49,7 @@ internal class PlayerDetailMapper {
                     PlayerMatchOutcomeSource.UNKNOWN -> PlayerMatchOutcome.UNKNOWN
                 },
                 playedOn = match.playedOn,
+                playedDate = match.playedDate,
             )
         },
     )

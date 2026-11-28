@@ -43,6 +43,9 @@ class PlayerDetailRoutesTest {
         )
         assertEquals("708427", body["recentMatches"]?.jsonArray?.first()?.jsonObject?.get("id")?.jsonPrimitive?.content)
         assertEquals(5, body["recentMatches"]?.jsonArray?.size)
+        val recent = body.getValue("recentMatches").jsonArray.first().jsonObject
+        assertEquals(JsonPrimitive("2026-07-12"), recent["playedOn"])
+        assertEquals(JsonPrimitive("2026-07-12"), recent["playedDate"])
     }
 
     @Test

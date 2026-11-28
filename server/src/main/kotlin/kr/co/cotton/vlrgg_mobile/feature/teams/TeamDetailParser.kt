@@ -2,11 +2,14 @@ package kr.co.cotton.vlrgg_mobile.feature.teams
 
 import kr.co.cotton.vlrgg_mobile.common.scraping.NewsReference
 import kr.co.cotton.vlrgg_mobile.common.scraping.normalizedTextOrNull
+import kr.co.cotton.vlrgg_mobile.common.scraping.ownNormalizedTextOrNull
 import kr.co.cotton.vlrgg_mobile.common.scraping.parseSource
 import kr.co.cotton.vlrgg_mobile.common.scraping.requiredText
 import kr.co.cotton.vlrgg_mobile.common.scraping.sourceStructureError
 import kr.co.cotton.vlrgg_mobile.common.scraping.toPublicImageUrl
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrDisplayTimeOrNull
 import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrPublishedDateOrNull
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrSlashDateOrNull
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -105,6 +108,8 @@ internal class TeamDetailParser {
             ?: sourceStructureError("Match opponent name is missing.")
 
         val event = element.selectFirst(MATCH_EVENT_SELECTOR)
+        val dateElement = element.selectFirst(MATCH_DATE_SELECTOR)
+        val schedule = dateElement?.scheduleOrNull()
         return TeamMatchSource(
             id = id,
             eventName = event?.children()?.firstOrNull()?.normalizedTextOrNull(),
@@ -112,9 +117,25 @@ internal class TeamDetailParser {
             teamName = teamName,
             opponentName = opponentName,
             statusText = element.selectFirst(MATCH_RESULT_SELECTOR)?.normalizedTextOrNull(),
-            scheduledAtText = element.selectFirst(MATCH_DATE_SELECTOR)?.normalizedTextOrNull(),
+            scheduledAtText = dateElement?.normalizedTextOrNull(),
+            scheduledDate = schedule?.date,
+            scheduledTime = schedule?.time,
         )
     }
+
+    /**
+     * `.m-item-date` is `<div>2026/07/17</div>7:00 pm`: the first child holds the date and the own text the
+     * time. An unreadable date, or a time that is present but unreadable, yields neither value.
+     */
+    private fun Element.scheduleOrNull(): TeamMatchSchedule? {
+        val date = children().firstOrNull()?.takeIf { child -> child.normalName() == "div" }
+            ?.normalizedTextOrNull()?.toVlrSlashDateOrNull() ?: return null
+        val timeText = ownNormalizedTextOrNull() ?: return TeamMatchSchedule(date = date, time = null)
+        val time = timeText.toVlrDisplayTimeOrNull() ?: return null
+        return TeamMatchSchedule(date = date, time = time)
+    }
+
+    private data class TeamMatchSchedule(val date: String, val time: String?)
 
     private fun Element.directCanonicalTeamName(): String? = children()
         .filter { it.hasClass(MATCH_TEAM_NAME_CLASS) }

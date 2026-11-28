@@ -36,6 +36,23 @@ class PlayerDetailParserTest {
         assertEquals("708427", source.recentMatches.first().id)
         assertEquals(PlayerMatchOutcomeSource.WIN, source.recentMatches.first().outcome)
         assertEquals("2026-07-12", source.recentMatches.first().playedOn)
+        assertEquals("2026-07-12", source.recentMatches.first().playedDate)
+    }
+
+    @Test
+    fun `playedDate is strict while playedOn keeps its existing lenient conversion`() {
+        val html = fixture("player-detail.html")
+        assertTrue(html.contains("<div>2026/07/12</div>"))
+
+        val nonexistent = parser.parse(html.replace("<div>2026/07/12</div>", "<div>2026/02/30</div>"))
+            .recentMatches.first()
+        assertEquals("2026-02-28", nonexistent.playedOn)
+        assertNull(nonexistent.playedDate)
+
+        listOf("2026-07-12", "Jul 12", "2026/7/12").forEach { text ->
+            val match = parser.parse(html.replace("<div>2026/07/12</div>", "<div>$text</div>")).recentMatches.first()
+            assertNull(match.playedDate, text)
+        }
     }
 
     @Test

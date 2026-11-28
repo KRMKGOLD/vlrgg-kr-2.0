@@ -22,7 +22,7 @@ class TeamDetailMapperServiceTest {
             TeamId.fromPath("9999999999"),
             TeamDetailSource(
                 profile = TeamProfileSource("Example", null, null, "https://cdn.example/logo.png"),
-                upcomingMatches = listOf(TeamMatchSource("123", null, null, "Example", "Opponent", null, null)),
+                upcomingMatches = listOf(TeamMatchSource("123", null, null, "Example", "Opponent", null, null, null, null)),
                 recentMatches = emptyList(),
                 players = listOf(TeamRosterMemberSource("456", "player", null, emptyList(), "https://cdn.example/player.png")),
                 staff = listOf(TeamRosterMemberSource("457", "staff", null, emptyList())),
@@ -44,6 +44,11 @@ class TeamDetailMapperServiceTest {
             .jsonObject.getValue("news").jsonArray.single().jsonObject
         assertEquals(JsonNull, news["publishedDateText"])
         assertEquals(JsonNull, news["publishedDate"])
+        val match = DefaultJson.encodeToJsonElement(TeamDetailResponse.serializer(), response)
+            .jsonObject.getValue("upcomingMatches").jsonArray.single().jsonObject
+        assertEquals(JsonNull, match["scheduledAtText"])
+        assertEquals(JsonNull, match["scheduledDate"])
+        assertEquals(JsonNull, match["scheduledTime"])
     }
 
     @Test
