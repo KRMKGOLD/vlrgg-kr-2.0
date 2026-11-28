@@ -279,7 +279,7 @@ v3 디자인 적용에 맞춰 한국어 UI를 기준으로 모든 날짜·시각
 | Events 목록·Series의 `dateLabel` | `Nov 5—16`, `Sep 13—Dec 25`, `Dec 17`, `Nov 1—TBD`(목록 103건 전수, 이 네 형식뿐이며 연도 없음) | `dateLabel` 유지, `startDate`·`endDate` 추가 |
 | Event Detail의 `dateLabel` | `Sep 13 – Dec 25, 2026`(연도 포함) | 같은 field 추가 |
 | Team Detail 경기 행 | `scheduledAtText` `2026/08/28 7:05 pm`, 예정 경기 `statusText`는 ETA 원문 `1d 6h`, 종료 경기는 점수 `0 : 2` | `scheduledDate`·`scheduledTime` 추가. `statusText`는 구조화하지 않음 |
-| Player 최근 경기 | `playedOn` `2026/08/02` | `playedDate` 추가 |
+| Player 최근 경기 | vlr.gg 원문 `2026/08/02`. 서버 `playedOn`은 이를 ISO `2026-08-02`로 바꿔 보낸다 | `playedDate` 추가 |
 
 | Endpoint | Field | 형식 | 의미 | null 조건 |
 |---|---|---|---|---|
@@ -293,6 +293,7 @@ v3 디자인 적용에 맞춰 한국어 UI를 기준으로 모든 날짜·시각
 - Team·Player 날짜·시각도 Matches 목록처럼 vlr.gg가 요청 위치로 고른 시간대(서울 리전·로컬은 KST)로 렌더된 값이라, 앱은 시간대를 변환하지 않는다.
 - Event Matches 응답의 순서는 바꾸지 않는다(원본은 날짜 오름차순). 앱이 연속한 같은 `date`를 하나의 날짜 헤더로 묶는다.
 - item `date`는 `/api/v1/events/{id}/matches`만 채운다. 같은 `MatchSummaryResponse`를 쓰는 `/api/v1/matches/*` summary에서는 항상 null이며, Matches 목록은 group `date`를 쓴다.
+- Event Detail 기간은 실측한 형식(다른 달 `Sep 13 – Dec 25, 2026`, 같은 달 `Nov 22–28, 2026`, 하루 `Dec 17, 2026`)만 읽는다. 끝이 `TBD`인 형식과 시작에 연도를 표기하는 형식(연도 넘김)은 아직 확인하지 못해 `startDate`·`endDate`를 둘 다 null로 두며, 앱은 `dateLabel` 원문을 표시한다.
 
 #### 앱 표시 규칙
 
@@ -307,7 +308,7 @@ v3 디자인 적용에 맞춰 한국어 UI를 기준으로 모든 날짜·시각
 | Events 목록·Event Detail·Series 기간 | `startDate`·`endDate`. Domain 타입은 `LocalDate`가 아니라 `EventMonthDay(month, day)`다(연도 없음, 2월 29일 허용) | `9월 12일 ~ 10월 4일`, 같은 달 `11월 20일 ~ 23일`, 하루 `12월 17일`, 끝 미정 `11월 1일 ~ 미정` | `dateLabel` 원문 |
 | Team Detail 경기 날짜·시각 | `scheduledDate`·`scheduledTime` | `9월 24일 오후 6:00`, `scheduledTime`만 null(원문에 시각이 없음)이면 `9월 24일` | `scheduledDate`가 null(날짜 형식이 다르거나 시각 부분을 읽지 못함)이면 `scheduledAtText` 원문 |
 | Team Detail 경기 상태 | `statusText` | 남은 시간 원문이면 아래 남은 시간 규칙으로 `1일 6시간 후`. 점수·`LIVE` 같은 다른 원문은 그대로 | — |
-| Player 최근 경기 날짜 | `playedDate` | `7월 12일` | `playedOn` 원문 |
+| Player 최근 경기 날짜 | `playedDate` | `7월 12일` | `playedOn` 값 그대로 (서버가 ISO `2026-08-02`로 보낸 값) |
 | Matches 목록·Event Matches 예정 경기 남은 시간 | `relativeTimeLabel` | `22m` → `22분 후`, `10h 32m` → `10시간 32분 후`, `1d 1h` → `1일 1시간 후` | 표시하지 않음 |
 | Match Detail hero 시각 | `scheduledAtUtc` | 기기 시간대 기준 `2026년 10월 27일 (화) 오전 3:00` | `timeLabel` 원문 (`scheduledAtUtc`가 없거나 null이거나 파싱 실패) |
 | Match Detail hero 보조 정보 | `relativeTimeLabel`, `seriesFormat` | 예정 경기만 `22분 후 · Bo3`, 그 외 `Bo3` | 값이 있는 항목만 표시 |
