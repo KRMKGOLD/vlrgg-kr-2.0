@@ -262,14 +262,14 @@ GET /api/v1/matches/{matchId}
 
 #### 앱 호환성
 
-- 앱은 새 field가 없거나 null인 응답에서도 동작해야 한다. 현재 production 서버는 이 field를 내려주지 않는다. 새 field가 없으면 기존 label을 그대로 표시한다.
+- 앱은 새 field가 없거나 null인 응답에서도 동작해야 한다. 이 field를 추가하기 전 서버(구서버)는 이 field를 내려주지 않는다. 새 field가 없으면 기존 label을 그대로 표시한다.
 - 앱 JSON 설정은 `ignoreUnknownKeys = true`라서 `0.1.0(2)`는 추가 field를 무시한다.
 - 새 앱 + 구서버 조합에서 구서버의 `scheduledAt`은 틀린 값이므로 앱이 쓰지 않는다. 구서버에는 `scheduledAtUtc`가 없어서 앱이 `timeLabel`로 돌아간다.
 - 새 서버를 배포하면 `0.1.0(2)`가 원문으로 표시하는 Match Detail `scheduledAt`이 서머타임 기간 4시간 늦어진다. 이것은 실제 시작 시각으로 바로잡히는 변화다.
 
 #### 한국어 표시 확장 (2026-11-10)
 
-v3 디자인 적용에 맞춰 한국어 UI를 기준으로 모든 날짜·시각을 한국어로 표시하기로 했다(2026-11-10 결정). 위 조사에서 "변경 없음"이던 값을 서울에서 다시 요청해 확인했다. 아래 field는 계약이며 서버 구현은 v3 적용 작업에서 한다. 구현 전까지 앱은 원문으로 대신 표시한다.
+v3 디자인 적용에 맞춰 한국어 UI를 기준으로 모든 날짜·시각을 한국어로 표시하기로 했다(2026-11-10 결정). 위 조사에서 "변경 없음"이던 값을 서울에서 다시 요청해 확인했다. 아래 field는 계약이며 서버 구현을 마쳤다(2026-11-29). field가 없거나 null이면 앱은 원문으로 대신 표시한다.
 
 | 화면 (endpoint) | 원문 (2026-11-10 실측) | 서버 결정 |
 |---|---|---|
@@ -292,6 +292,7 @@ v3 디자인 적용에 맞춰 한국어 UI를 기준으로 모든 날짜·시각
 - 기존 원문 field(`publishedAt`, `publishedDateText`, `dateLabel`, `scheduledAtText`, `playedOn`, `statusText`)는 삭제하지 않고 의미도 바꾸지 않는다. 배포된 앱이 이 field를 쓴다.
 - Team·Player 날짜·시각도 Matches 목록처럼 vlr.gg가 요청 위치로 고른 시간대(서울 리전·로컬은 KST)로 렌더된 값이라, 앱은 시간대를 변환하지 않는다.
 - Event Matches 응답의 순서는 바꾸지 않는다(원본은 날짜 오름차순). 앱이 연속한 같은 `date`를 하나의 날짜 헤더로 묶는다.
+- item `date`는 `/api/v1/events/{id}/matches`만 채운다. 같은 `MatchSummaryResponse`를 쓰는 `/api/v1/matches/*` summary에서는 항상 null이며, Matches 목록은 group `date`를 쓴다.
 
 #### 앱 표시 규칙
 
