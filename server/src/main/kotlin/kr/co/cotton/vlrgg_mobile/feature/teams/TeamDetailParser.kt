@@ -2,7 +2,6 @@ package kr.co.cotton.vlrgg_mobile.feature.teams
 
 import kr.co.cotton.vlrgg_mobile.common.scraping.NewsReference
 import kr.co.cotton.vlrgg_mobile.common.scraping.normalizedTextOrNull
-import kr.co.cotton.vlrgg_mobile.common.scraping.ownNormalizedTextOrNull
 import kr.co.cotton.vlrgg_mobile.common.scraping.parseSource
 import kr.co.cotton.vlrgg_mobile.common.scraping.requiredText
 import kr.co.cotton.vlrgg_mobile.common.scraping.sourceStructureError
