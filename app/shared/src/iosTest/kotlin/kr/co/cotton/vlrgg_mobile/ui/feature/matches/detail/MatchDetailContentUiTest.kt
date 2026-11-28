@@ -141,7 +141,7 @@ class MatchDetailContentUiTest {
         onNodeWithTag(MATCH_DETAIL_LOADING_TAG).assertExists()
         onNodeWithText(HOME_TEAM.name).assertDoesNotExist()
         onNodeWithText(EVENT.name).assertDoesNotExist()
-        // `.pen` 21-6에는 섹션 제목이 없다. 스켈레톤은 낭독하지 않는다.
+        // `.fig` 21-6에는 섹션 제목이 없다. 스켈레톤은 낭독하지 않는다.
         onNodeWithText("맵").assertDoesNotExist()
         onNodeWithText("상대 전적").assertDoesNotExist()
         onNodeWithTag(MATCH_DETAIL_HERO_TAG).assertDoesNotExist()

@@ -74,7 +74,7 @@ fun SkeletonRow(modifier: Modifier = Modifier) {
     }
 }
 
-/** Placeholder for a match row (`.pen` `Skeleton match row`): 72dp time column, divider, two teams and context. */
+/** Placeholder for a match row (`.fig` `Skeleton match row`): 72dp time column, divider, two teams and context. */
 @Composable
 fun SkeletonMatchRow(modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth().clearAndSetSemantics {}) {
@@ -105,7 +105,7 @@ fun SkeletonMatchRow(modifier: Modifier = Modifier) {
 
 /**
  * Placeholder for the dark detail hero: logo slot, name and meta on `panel`. [circularLogo] rounds
- * the slot for a player photo (`.pen` 51-3).
+ * the slot for a player photo (`.fig` 51-3).
  */
 @Composable
 fun SkeletonHero(modifier: Modifier = Modifier, circularLogo: Boolean = false) {

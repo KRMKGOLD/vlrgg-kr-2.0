@@ -42,7 +42,7 @@ import vlrggmobile.app.shared.generated.resources.Res
 import vlrggmobile.app.shared.generated.resources.ic_star_fill
 
 /**
- * Favorite tile (`DESIGN.md` 8.2, `.pen` `PLXGm`): the whole tile opens the team detail and the
+ * Favorite tile (`DESIGN.md` 8.2, `.fig` `PLXGm`): the whole tile opens the team detail and the
  * 48dp star is a separate removal target. Text wraps instead of truncating, so the tile grows
  * with the font scale; [modifier] lands on the tile target.
  *
@@ -141,7 +141,7 @@ private fun favoriteTeamMetaStyle(): TextStyle = VlrTheme.typography.label.copy(
 private fun favoriteTeamMeta(favorite: FavoriteTeam): String? =
     listOfNotNull(favorite.tag, favorite.country).joinToString(" · ").ifBlank { null }
 
-/** Loading placeholder in the place of a [FavoriteTeamTile] (`.pen` 30-2 `Tile skeleton`). */
+/** Loading placeholder in the place of a [FavoriteTeamTile] (`.fig` 30-2 `Tile skeleton`). */
 @Composable
 internal fun FavoriteTeamTileSkeleton(modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(VlrDimensions.CornerRadius)

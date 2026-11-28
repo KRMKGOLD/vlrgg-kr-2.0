@@ -122,7 +122,7 @@ fun NewsDetailContent(
     }
 }
 
-/** 기사 본문 영역: 위 20·아래 32·좌우 16dp, 요소 사이 16dp(`.pen` 11-1). */
+/** 기사 본문 영역: 위 20·아래 32·좌우 16dp, 요소 사이 16dp(`.fig` 11-1). */
 private val ArticleContentPadding = PaddingValues(
     start = VlrDimensions.Space4,
     top = VlrDimensions.Space5,
@@ -298,7 +298,7 @@ private fun InlineArticleText(
     )
 }
 
-/** 본문 block이 없을 때 콘텐츠 영역 전체의 State panel(`.pen` 11-3). */
+/** 본문 block이 없을 때 콘텐츠 영역 전체의 State panel(`.fig` 11-3). */
 @Composable
 private fun NewsArticleEmpty(
     modifier: Modifier = Modifier,
@@ -324,7 +324,7 @@ private fun NewsDetailError(
     )
 }
 
-/** 제목·작성자·구분선·문단·이미지 자리(`.pen` 11-2). 밝은 헤더는 Scaffold가 그대로 둔다. */
+/** 제목·작성자·구분선·문단·이미지 자리(`.fig` 11-2). 밝은 헤더는 Scaffold가 그대로 둔다. */
 @Composable
 private fun NewsDetailSkeleton(
     modifier: Modifier = Modifier,
