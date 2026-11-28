@@ -465,6 +465,32 @@ class TeamDetailParserTest {
     }
 
     @Test
+    fun `parser treats text in other children of the date cell as the time part`() {
+        listOf("<span>TBD</span>", "<span>19:00</span>", "7:00 pm <span>TBD</span>").forEach { timeHtml ->
+            val match = upcomingWithDateCell("<div>2026/07/17</div>$timeHtml")
+
+            assertNull(match.scheduledDate, timeHtml)
+            assertNull(match.scheduledTime, timeHtml)
+        }
+        assertEquals("2026/07/17 TBD", upcomingWithDateCell("<div>2026/07/17</div><span>TBD</span>").scheduledAtText)
+
+        listOf("<span>7:00 pm</span>", "7:00 <span>pm</span>").forEach { timeHtml ->
+            val match = upcomingWithDateCell("<div>2026/07/17</div>$timeHtml")
+
+            assertEquals("2026-07-17", match.scheduledDate, timeHtml)
+            assertEquals("19:00", match.scheduledTime, timeHtml)
+        }
+    }
+
+    @Test
+    fun `parser leaves only scheduledTime null when other children of the date cell are empty`() {
+        val match = upcomingWithDateCell("<div>2026/07/17</div><span> </span>")
+
+        assertEquals("2026-07-17", match.scheduledDate)
+        assertNull(match.scheduledTime)
+    }
+
+    @Test
     fun `parser leaves both schedule values null when the date cell has no date child`() {
         val match = upcomingWithDateCell("2026/07/17 7:00 pm")
 

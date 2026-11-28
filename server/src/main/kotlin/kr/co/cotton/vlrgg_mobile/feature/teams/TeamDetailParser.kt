@@ -124,13 +124,15 @@ internal class TeamDetailParser {
     }
 
     /**
-     * `.m-item-date` is `<div>2026/07/17</div>7:00 pm`: the first child holds the date and the own text the
-     * time. An unreadable date, or a time that is present but unreadable, yields neither value.
+     * `.m-item-date` is `<div>2026/07/17</div>7:00 pm`: the first child holds the date and everything else in
+     * the cell (own text and any other child text) is the time part. An unreadable date, or a time part that is
+     * present but is not `h:mm a`, yields neither value; only an empty time part leaves the time alone null.
      */
     private fun Element.scheduleOrNull(): TeamMatchSchedule? {
-        val date = children().firstOrNull()?.takeIf { child -> child.normalName() == "div" }
-            ?.normalizedTextOrNull()?.toVlrSlashDateOrNull() ?: return null
-        val timeText = ownNormalizedTextOrNull() ?: return TeamMatchSchedule(date = date, time = null)
+        val dateChild = children().firstOrNull()?.takeIf { child -> child.normalName() == "div" } ?: return null
+        val date = dateChild.normalizedTextOrNull()?.toVlrSlashDateOrNull() ?: return null
+        val timeText = clone().apply { child(0).remove() }.normalizedTextOrNull()
+            ?: return TeamMatchSchedule(date = date, time = null)
         val time = timeText.toVlrDisplayTimeOrNull() ?: return null
         return TeamMatchSchedule(date = date, time = time)
     }
