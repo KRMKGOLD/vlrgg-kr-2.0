@@ -8,7 +8,7 @@ Events 기능은 사용자가 Valorant 대회의 현재 진행 상태를 훑고,
 
 ## 구현 상태
 
-목록·상세·Matches·News·Stats 서버 API와 앱 화면, 탭별 상태·복원, Matches/Search 진입 경로가 구현되어 있다. v3 화면(`.pen` `40`·`41`)을 적용했다(2026-11-12): 한국어 그룹 제목과 개수, 로딩 스켈레톤, 경기 탭 날짜 헤더, 한국어 기간·게시일. 앱은 2026-11-10 계약 field(`startDate`·`endDate`, Event Matches `date`, Event News `publishedDate`)를 받아 표시하고, 서버도 이 field를 구현했다(2026-11-29). field가 없으면 원문을 표시한다. 자동화 검증은 완료됐지만 Android/iOS 실기기 접근성 검증은 남아 있다.
+목록·상세·Matches·News·Stats 서버 API와 앱 화면, 탭별 상태·복원, Matches/Search 진입 경로가 구현되어 있다. v3 화면(`.fig` `40`·`41`)을 적용했다(2026-11-12): 한국어 그룹 제목과 개수, 로딩 스켈레톤, 경기 탭 날짜 헤더, 한국어 기간·게시일. 앱은 2026-11-10 계약 field(`startDate`·`endDate`, Event Matches `date`, Event News `publishedDate`)를 받아 표시하고, 서버도 이 field를 구현했다(2026-11-29). field가 없으면 원문을 표시한다. 자동화 검증은 완료됐지만 Android/iOS 실기기 접근성 검증은 남아 있다.
 
 ## MVP 범위
 

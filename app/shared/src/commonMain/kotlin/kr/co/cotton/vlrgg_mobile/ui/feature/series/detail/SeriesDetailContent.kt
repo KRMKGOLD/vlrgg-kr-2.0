@@ -102,7 +102,7 @@ fun SeriesDetailContent(
     }
 }
 
-/** `.pen` 42-2: dark hero skeleton and four list-row skeletons on `surface`. */
+/** `.fig` 42-2: dark hero skeleton and four list-row skeletons on `surface`. */
 @Composable
 private fun SeriesDetailLoading(listState: LazyListState, modifier: Modifier) {
     LazyColumn(state = listState, modifier = modifier.testTag(SERIES_DETAIL_LOADING_TAG)) {
@@ -121,7 +121,7 @@ private fun SeriesDetailLoading(listState: LazyListState, modifier: Modifier) {
 }
 
 /**
- * `.pen` 42-1: hero, then white `예정 대회`·`완료 대회` sections on `canvas`, 8dp apart and 8dp below
+ * `.fig` 42-1: hero, then white `예정 대회`·`완료 대회` sections on `canvas`, 8dp apart and 8dp below
  * the hero. With no events at all the State panel fills the rest of the screen on `surface`.
  */
 @Composable

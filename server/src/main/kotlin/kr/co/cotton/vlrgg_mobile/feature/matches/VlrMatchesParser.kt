@@ -261,8 +261,12 @@ internal class VlrMatchesParser(
      * A score is only trusted when a single detail score subtree contains exactly
      * `[home score, separator, away score]`. This rejects unrelated numeric descendants and
      * preserves the same left-to-right order as the two validated team links.
+     *
+     * Current VLR pages wrap the spoiler-protected score in `div.sp-hide` (the sibling `div.sp-alt`
+     * only holds the `vs.` placeholder), while older markup used `div.js-spoiler`. Both are only
+     * searched inside the header score subtree.
      */
-    private fun Element.extractScoreValues(): List<Int?> = select("div.js-spoiler, div.match-header-vs-score")
+    private fun Element.extractScoreValues(): List<Int?> = select("div.sp-hide, div.js-spoiler, div.match-header-vs-score")
         .asSequence()
         .mapNotNull { scoreMarkup -> scoreMarkup.strictScorePairOrNull() }
         .firstOrNull()

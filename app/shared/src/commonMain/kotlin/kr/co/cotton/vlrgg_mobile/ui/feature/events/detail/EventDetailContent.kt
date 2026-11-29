@@ -122,7 +122,7 @@ fun EventDetailContent(
         topBar = { DetailTopBand(onBack = onBack) },
     ) { contentPadding ->
         when (val identity = uiState.identity) {
-            // `.pen` 41-2: dark hero skeleton and list-row skeletons, without tabs.
+            // `.fig` 41-2: dark hero skeleton and list-row skeletons, without tabs.
             EventIdentityContentState.Loading -> Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -309,7 +309,7 @@ private fun MatchesTabContent(
 }
 
 /**
- * Date group of the matches tab (`.pen` 41-1), the same date header as the match list: a white
+ * Date group of the matches tab (`.fig` 41-1), the same date header as the match list: a white
  * section under `9월 13일 (일)` (with the year outside the device year) + `한국 시간`, 8dp `canvas`
  * from the previous group. Matches without a date have no header. Header keys carry the group
  * index, because a date can repeat after another date in the source order.
@@ -424,7 +424,7 @@ private fun TabStatePanel(title: String, icon: DrawableResource) {
     StatePanel(title = title, icon = icon, modifier = Modifier.fillMaxSize())
 }
 
-/** Tab-area loading (`.pen` 41-4·41-8): four placeholders of the tab's rows on `surface`. */
+/** Tab-area loading (`.fig` 41-4·41-8): four placeholders of the tab's rows on `surface`. */
 @Composable
 private fun TabSkeleton(
     description: String,
@@ -441,7 +441,7 @@ private fun TabSkeleton(
 }
 
 /**
- * Stats tab loading (`.pen` 41-12): the [VlrStatsTable] frame on `surface`, a 40dp `surface-sunken`
+ * Stats tab loading (`.fig` 41-12): the [VlrStatsTable] frame on `surface`, a 40dp `surface-sunken`
  * header and [TabSkeletonRows] 52dp rows, each with the pinned 120dp identity column and its right
  * 1dp line followed by 68dp metric columns, so the table does not shift when the stats arrive.
  * Like the table, the header and rows grow past those minimums with the scaled text: the header to

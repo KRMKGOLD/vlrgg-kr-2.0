@@ -60,7 +60,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** v3 player detail (`.pen` 51): Korean sections and dates, sort cycle, large fonts, RTL and favorite rollback. */
+/** v3 player detail (`.fig` 51): Korean sections and dates, sort cycle, large fonts, RTL and favorite rollback. */
 @OptIn(ExperimentalTestApi::class)
 class PlayerDetailV3UiTest {
 
@@ -97,7 +97,7 @@ class PlayerDetailV3UiTest {
             PLAYER_DETAIL_STATS_SECTION_TAG to "에이전트 통계 정보가 없습니다",
             PLAYER_DETAIL_MATCHES_SECTION_TAG to "최근 경기 기록이 없습니다",
         ).forEach { (tag, message) -> inSection(message, tag) }
-        // `.pen` 51-4: the meta and count only describe rows that are shown.
+        // `.fig` 51-4: the meta and count only describe rows that are shown.
         onNodeWithText("전체 기간").assertDoesNotExist()
         onNodeWithText("최대 5경기").assertDoesNotExist()
         onNodeWithText("0").assertDoesNotExist()
@@ -134,7 +134,7 @@ class PlayerDetailV3UiTest {
         assertAgentOrder("Raze", "Jett", "Gekko")
         onNodeWithTag(StatsSortIconTag, useUnmergedTree = true).assertExists()
 
-        // `.pen` 51-8: ascending puts the lower rating first and keeps the missing value last.
+        // `.fig` 51-8: ascending puts the lower rating first and keeps the missing value last.
         rating.performClick()
         rating.assert(stateIs("오름차순"))
         assertAgentOrder("Jett", "Raze", "Gekko")
@@ -258,13 +258,13 @@ class PlayerDetailV3UiTest {
             var retries = 0
             setContent { Fixture(player, favorite = favorite, onFavoriteRetry = { retries += 1 }) }
 
-            // `.pen` 51-6: an add failure leaves the outline star and a retry Snackbar.
+            // `.fig` 51-6: an add failure leaves the outline star and a retry Snackbar.
             onNodeWithTag(PLAYER_DETAIL_FAVORITE_OUTLINE_TAG).assertIsDisplayed()
             onNodeWithText("즐겨찾기 추가에 실패했습니다.").assertIsDisplayed()
             onNodeWithText("재시도").performClick()
             assertEquals(1, retries)
 
-            // `.pen` 51-7: a remove failure restores the filled star.
+            // `.fig` 51-7: a remove failure restores the filled star.
             favorite = PlayerFavoriteUiState(isRestored = true, isFavorite = true, failedIntent = PlayerFavoriteMutationIntent.Remove)
             waitForIdle()
             onNodeWithTag(PLAYER_DETAIL_FAVORITE_FILLED_TAG).assertIsDisplayed()

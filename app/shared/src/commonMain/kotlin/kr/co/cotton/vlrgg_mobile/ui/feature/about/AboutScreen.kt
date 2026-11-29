@@ -147,7 +147,7 @@ internal fun AboutContent(
                 .fillMaxSize()
                 .padding(contentPadding),
         ) {
-            // Flat white sections separated by 8dp of canvas (`.pen` 70-1).
+            // Flat white sections separated by 8dp of canvas (`.fig` 70-1).
             Column(
                 modifier = Modifier
                     .fillMaxSize()

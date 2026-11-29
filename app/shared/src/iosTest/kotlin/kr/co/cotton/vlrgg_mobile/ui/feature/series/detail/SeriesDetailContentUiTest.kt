@@ -56,7 +56,7 @@ class SeriesDetailContentUiTest {
 
         onNodeWithContentDescription("뒤로 가기").assertIsDisplayed().performClick()
         onNodeWithTag(SERIES_DETAIL_LOADING_TAG).assertExists()
-        // `.pen` 42-2: hero and row skeletons without section titles, announced as progress.
+        // `.fig` 42-2: hero and row skeletons without section titles, announced as progress.
         val progress = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).fetchSemanticsNode()
         assertEquals("시리즈 정보를 불러오는 중", progress.config[SemanticsProperties.StateDescription])
         onNodeWithText("예정 대회").assertDoesNotExist()
@@ -242,7 +242,7 @@ class SeriesDetailContentUiTest {
         onNode(hasText("완료 대회") and isHeading(), useUnmergedTree = true).assertExists()
         onNodeWithText("Upcoming Events").assertDoesNotExist()
         onNodeWithText("Completed Events").assertDoesNotExist()
-        // `.pen` 42-5: the empty section keeps its title without a count.
+        // `.fig` 42-5: the empty section keeps its title without a count.
         onNode(hasText("1") and hasAnyAncestor(hasTestTag(SERIES_DETAIL_UPCOMING_SECTION_TAG)), useUnmergedTree = true)
             .assertExists()
         onNode(hasText("0") and hasAnyAncestor(hasTestTag(SERIES_DETAIL_COMPLETED_SECTION_TAG)), useUnmergedTree = true)
@@ -291,7 +291,7 @@ class SeriesDetailContentUiTest {
             val panel = onNodeWithTag(SERIES_DETAIL_EMPTY_TAG).fetchSemanticsNode().boundsInRoot
             assertEquals(hero.bottom, panel.top, 1f)
             assertEquals(780f, panel.bottom, 1f)
-            // `.pen` 42-3: the message is centered in that area, not pinned under the hero.
+            // `.fig` 42-3: the message is centered in that area, not pinned under the hero.
             val title = onNodeWithText("표시할 대회가 없습니다.").fetchSemanticsNode().boundsInRoot
             assertTrue(title.top > panel.top + panel.height / 3, "panel content is not centered: $title / $panel")
         }

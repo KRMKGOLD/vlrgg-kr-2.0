@@ -64,7 +64,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** v3 search (`.pen` 60): query section, rows with a logo slot and a type-led meta line, states, submit rules, focus, large fonts and RTL. */
+/** v3 search (`.fig` 60): query section, rows with a logo slot and a type-led meta line, states, submit rules, focus, large fonts and RTL. */
 @OptIn(ExperimentalTestApi::class)
 class SearchV3UiTest {
     @Test
@@ -155,7 +155,7 @@ class SearchV3UiTest {
         onNodeWithTag(SEARCH_LOADING_TAG)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo.Indeterminate))
             .assert(hasText("DRX 검색 중…"))
-        // `.pen` 60-3: the field keeps its clear action; progress is shown once, in the panel.
+        // `.fig` 60-3: the field keeps its clear action; progress is shown once, in the panel.
         onNodeWithContentDescription("검색어 지우기").assertExists()
         onNodeWithContentDescription("검색").assertIsNotEnabled()
 

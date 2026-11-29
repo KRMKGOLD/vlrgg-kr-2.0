@@ -1,6 +1,6 @@
 # Player
 
-Player Detail은 기본 정보, 현재 Team, 전체 기간 Agent Stats와 최근 경기로 연결하는 Phase 4 기능이다. 서버·앱과 자동화 검증은 완료됐고 실기기 screenshot·접근성 확인은 남아 있다. 앱 화면은 v3(`.pen` `51`)로 적용했다(2026-11-12). 즐겨찾기는 [공통 계약](../README.md#즐겨찾기-계약)을 따른다.
+Player Detail은 기본 정보, 현재 Team, 전체 기간 Agent Stats와 최근 경기로 연결하는 Phase 4 기능이다. 서버·앱과 자동화 검증은 완료됐고 실기기 screenshot·접근성 확인은 남아 있다. 앱 화면은 v3(`.fig` `51`)로 적용했다(2026-11-12). 즐겨찾기는 [공통 계약](../README.md#즐겨찾기-계약)을 따른다.
 
 ## MVP 범위
 
