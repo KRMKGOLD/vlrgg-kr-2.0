@@ -104,7 +104,7 @@ fun MatchDetailContent(
     val isBusyCooldownActive = rememberBusyRetryCooldown(uiState.busyRetry)
     Scaffold(
         modifier = modifier,
-        // 로딩·본문은 섹션 사이와 아래 여백이 `canvas`이고, 오류 State panel만 흰 바탕이다(`.pen` 21-1·21-6·21-7).
+        // 로딩·본문은 섹션 사이와 아래 여백이 `canvas`이고, 오류 State panel만 흰 바탕이다(`.fig` 21-1·21-6·21-7).
         containerColor = if (uiState.contentState == MatchDetailContentState.Error) {
             VlrTheme.colors.surface
         } else {
@@ -144,7 +144,7 @@ fun MatchDetailContent(
     }
 }
 
-/** `.pen` 21-6: the dark scoreboard skeleton under the fixed band, then text-row skeletons on `canvas`. */
+/** `.fig` 21-6: the dark scoreboard skeleton under the fixed band, then text-row skeletons on `canvas`. */
 @Composable
 private fun MatchDetailLoading(modifier: Modifier = Modifier) {
     LazyColumn(
@@ -229,7 +229,7 @@ private fun LazyListScope.sectionItem(key: String, content: @Composable () -> Un
 }
 
 /**
- * Scoreboard hero (`DESIGN.md` 8.3, `.pen` `C / Scoreboard`): event link, symmetric (up to 100dp) team
+ * Scoreboard hero (`DESIGN.md` 8.3, `.fig` `C / Scoreboard`): event link, symmetric (up to 100dp) team
  * columns with the score or `VS` and the status chip between them, then the schedule.
  */
 @Composable
@@ -284,7 +284,7 @@ private fun Scoreboard(
 
 /**
  * Places the two team columns and the result. The result keeps its full width first; the team
- * columns take up to 100dp each of what is left, so the default size is the symmetric `.pen` 21-1
+ * columns take up to 100dp each of what is left, so the default size is the symmetric `.fig` 21-1
  * row. When a narrow screen or a large font leaves less than [ScoreboardTeamMinWidth] per team,
  * the result moves under the two teams instead of being clipped. Everything is top-aligned, so a
  * two-line team name does not shift the logos.
@@ -468,7 +468,7 @@ private fun LimitedNotice() {
     }
 }
 
-/** Upstream description shown as is, under a `경기 설명` label (`.pen` 21-1). */
+/** Upstream description shown as is, under a `경기 설명` label (`.fig` 21-1). */
 @Composable
 private fun DescriptionSection(description: String) {
     Column(

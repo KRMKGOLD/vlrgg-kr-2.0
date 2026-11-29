@@ -10,7 +10,7 @@ import androidx.compose.ui.semantics.stateDescription
 import kr.co.cotton.vlrgg_mobile.ui.component.SkeletonMatchRow
 import kr.co.cotton.vlrgg_mobile.ui.theme.VlrDimensions
 
-/** First-load placeholder (`.pen` 20-3): five match rows under a 12dp top inset, without a date header. */
+/** First-load placeholder (`.fig` 20-3): five match rows under a 12dp top inset, without a date header. */
 @Composable
 fun MatchesSkeleton(
     modifier: Modifier = Modifier,

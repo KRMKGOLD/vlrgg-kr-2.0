@@ -136,7 +136,7 @@ class TeamDetailContentUiTest {
             .assertIsDisplayed()
             .assert(hasContentDescription("팀 상세를 불러오는 중"))
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
-        // `.pen` 50-3: row skeletons only, without section titles or a spinner.
+        // `.fig` 50-3: row skeletons only, without section titles or a spinner.
         listOf("예정 경기", "최근 경기", "선수", "스태프", "뉴스").forEach { section ->
             onNodeWithText(section).assertDoesNotExist()
         }
@@ -281,7 +281,7 @@ class TeamDetailContentUiTest {
             )
         }
 
-        // `.pen` 50-4: `선수` and `스태프` are separate sections, each with its own Section message.
+        // `.fig` 50-4: `선수` and `스태프` are separate sections, each with its own Section message.
         scrollToText("선수 정보가 없습니다")
         onNodeWithText("선수 정보가 없습니다").assertExists()
         scrollToText("스태프 정보가 없습니다")
@@ -351,7 +351,7 @@ class TeamDetailContentUiTest {
         onNodeWithText("정보를 불러오지 못했습니다").assertIsDisplayed()
         onNodeWithText("네트워크 상태를 확인하고 다시 시도해 주세요.").assertIsDisplayed()
         onNodeWithText(TEAM_NAME).assertDoesNotExist()
-        // `.pen` 50-5: the dialog sits over the skeleton, which does not read as loading.
+        // `.fig` 50-5: the dialog sits over the skeleton, which does not read as loading.
         onNodeWithTag(TEAM_DETAIL_ERROR_SKELETON_TAG).assertExists()
         onNodeWithTag(TEAM_DETAIL_LOADING_TAG).assertDoesNotExist()
         onNodeWithContentDescription("재시도").performClick()

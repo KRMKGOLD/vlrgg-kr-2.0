@@ -58,7 +58,7 @@ class EventsContentUiTest {
             )
         }
 
-        // `.pen` 40-2: row skeletons only, without group headers or a spinner.
+        // `.fig` 40-2: row skeletons only, without group headers or a spinner.
         val loadingNode = onNodeWithTag(EVENTS_LOADING_TAG).assertIsDisplayed().fetchSemanticsNode()
         assertEquals("이벤트를 불러오는 중", loadingNode.config[SemanticsProperties.StateDescription])
         assertEquals(ProgressBarRangeInfo.Indeterminate, loadingNode.config[SemanticsProperties.ProgressBarRangeInfo])
@@ -212,7 +212,7 @@ class EventsContentUiTest {
             onNode(hasText(title) and isHeading(), useUnmergedTree = true).assertExists()
         }
         listOf("Ongoing", "Upcoming", "Completed / Paused").forEach { onNodeWithText(it).assertDoesNotExist() }
-        // `.pen` 40-1·40-5: counts follow the titles; the empty `예정` group has none.
+        // `.fig` 40-1·40-5: counts follow the titles; the empty `예정` group has none.
         onNodeWithText("1", useUnmergedTree = true).assertExists()
         onNodeWithText("2", useUnmergedTree = true).assertExists()
         onAllNodesWithText("0", useUnmergedTree = true).assertCountEquals(0)

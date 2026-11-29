@@ -139,9 +139,9 @@ fun EventsContent(
 }
 
 /**
- * Status group (`.pen` 40-1): a white section whose header shows the count of visible events,
+ * Status group (`.fig` 40-1): a white section whose header shows the count of visible events,
  * separated from the previous group by 8dp `canvas`. An empty group keeps its title without a
- * count and shows a Section message (`.pen` 40-5).
+ * count and shows a Section message (`.fig` 40-5).
  */
 private fun LazyListScope.eventGroup(
     key: String,
@@ -198,7 +198,7 @@ private fun EmptySectionRow() {
     )
 }
 
-/** First-load placeholder (`.pen` 40-2): six event row skeletons under an 8dp top inset, without group headers. */
+/** First-load placeholder (`.fig` 40-2): six event row skeletons under an 8dp top inset, without group headers. */
 @Composable
 private fun EventsSkeleton() {
     Column(

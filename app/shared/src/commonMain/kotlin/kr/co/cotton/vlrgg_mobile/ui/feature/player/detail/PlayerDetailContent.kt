@@ -212,7 +212,7 @@ private fun PlayerFavoriteButton(
 }
 
 /**
- * `.pen` 51-1: hero, then white `현재 팀`·`요원별 기록`·`최근 경기` sections on `canvas`, 8dp apart and
+ * `.fig` 51-1: hero, then white `현재 팀`·`요원별 기록`·`최근 경기` sections on `canvas`, 8dp apart and
  * 8dp below the hero. Each section keeps its title and shows a Section message when empty (51-4).
  */
 @Composable
@@ -349,7 +349,7 @@ private fun Section(
 }
 
 /**
- * `.pen` 51-3·51-5: dark hero skeleton with a round photo slot and two white sections of list-row
+ * `.fig` 51-3·51-5: dark hero skeleton with a round photo slot and two white sections of list-row
  * skeletons on `canvas`. The overall error shows the same skeleton under its dialog, so only
  * [isLoading] reads as progress.
  */

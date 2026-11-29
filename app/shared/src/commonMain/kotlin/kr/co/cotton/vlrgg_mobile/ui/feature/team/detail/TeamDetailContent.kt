@@ -216,7 +216,7 @@ private fun TeamDetailTopBar(
 }
 
 /**
- * `.pen` 50-1: hero, then white `예정 경기`·`최근 경기`·`선수`·`스태프`·`뉴스` sections on `canvas`,
+ * `.fig` 50-1: hero, then white `예정 경기`·`최근 경기`·`선수`·`스태프`·`뉴스` sections on `canvas`,
  * 8dp apart and 8dp below the hero. Each section keeps its title and shows a Section message
  * when empty (50-4). Rows are their own lazy items, since a team can carry a hundred news rows.
  */
@@ -420,7 +420,7 @@ private fun TeamNewsRow(
 }
 
 /**
- * `.pen` 50-3·50-5: dark hero skeleton and two white sections of list-row skeletons on `canvas`.
+ * `.fig` 50-3·50-5: dark hero skeleton and two white sections of list-row skeletons on `canvas`.
  * The overall error shows the same skeleton under its dialog, so only [isLoading] reads as progress.
  */
 @Composable
