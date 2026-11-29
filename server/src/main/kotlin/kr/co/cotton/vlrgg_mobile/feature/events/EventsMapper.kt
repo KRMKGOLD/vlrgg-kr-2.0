@@ -19,6 +19,8 @@ internal class EventsMapper {
         name = source.name,
         status = source.status?.toResponse(),
         dateLabel = source.dateLabel,
+        startDate = source.startDate,
+        endDate = source.endDate,
         location = source.location,
         series = source.series,
         description = source.description,
@@ -32,6 +34,7 @@ internal class EventsMapper {
                 status = match.status.toResponse(),
                 timeLabel = match.timeLabel,
                 time = match.time,
+                date = match.date,
                 relativeTimeLabel = match.relativeTimeLabel,
                 homeTeam = MatchTeamResponse(name = match.homeTeam.name),
                 awayTeam = MatchTeamResponse(name = match.awayTeam.name),
@@ -53,6 +56,7 @@ internal class EventsMapper {
                 title = news.title,
                 author = news.author,
                 publishedAt = news.publishedAt,
+                publishedDate = news.publishedDate,
             )
         },
     )
@@ -86,6 +90,8 @@ internal class EventsMapper {
         name = source.name,
         status = source.status.toResponse(),
         dateLabel = source.dateLabel,
+        startDate = source.startDate,
+        endDate = source.endDate,
         regionCode = source.regionCode,
         imageUrl = source.imageUrl,
     )

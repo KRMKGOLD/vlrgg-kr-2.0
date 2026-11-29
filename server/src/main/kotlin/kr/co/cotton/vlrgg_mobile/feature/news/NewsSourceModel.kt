@@ -16,6 +16,7 @@ internal data class NewsSummarySource(
     val title: String,
     val author: String,
     val publishedAt: String,
+    val publishedDate: String?,
 )
 
 internal data class NewsArticleSource(

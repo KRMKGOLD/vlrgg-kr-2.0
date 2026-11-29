@@ -17,10 +17,10 @@ class SeriesMapperServiceTest {
                 name = "Series",
                 description = null,
                 events = listOf(
-                    SeriesEventSource("101", "Live", SeriesEventStatusSource.ONGOING, null, null, null),
-                    SeriesEventSource("102", "Next", SeriesEventStatusSource.UPCOMING, "Jul 1", "kr", null),
-                    SeriesEventSource("201", "Done", SeriesEventStatusSource.COMPLETED, null, null, null),
-                    SeriesEventSource("202", "Paused", SeriesEventStatusSource.PAUSED, null, null, null),
+                    SeriesEventSource("101", "Live", SeriesEventStatusSource.ONGOING, null, null, null, null, null),
+                    SeriesEventSource("102", "Next", SeriesEventStatusSource.UPCOMING, "Jul 1", "--07-01", "--07-01", "kr", null),
+                    SeriesEventSource("201", "Done", SeriesEventStatusSource.COMPLETED, null, null, null, null, null),
+                    SeriesEventSource("202", "Paused", SeriesEventStatusSource.PAUSED, null, null, null, null, null),
                 ),
             ),
         )
@@ -30,6 +30,8 @@ class SeriesMapperServiceTest {
         assertEquals(listOf(EventStatus.COMPLETED, EventStatus.PAUSED), response.completedEvents.map { it.status })
         assertEquals("102", response.upcomingEvents[1].id)
         assertEquals("Jul 1", response.upcomingEvents[1].dateLabel)
+        assertEquals("--07-01", response.upcomingEvents[1].startDate)
+        assertEquals("--07-01", response.upcomingEvents[1].endDate)
         assertNull(response.upcomingEvents[1].imageUrl)
     }
 

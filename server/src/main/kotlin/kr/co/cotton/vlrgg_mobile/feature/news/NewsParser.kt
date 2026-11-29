@@ -6,6 +6,7 @@ import kr.co.cotton.vlrgg_mobile.common.scraping.NewsReference
 import kr.co.cotton.vlrgg_mobile.common.scraping.WHITESPACE
 import kr.co.cotton.vlrgg_mobile.common.scraping.normalizedTextOrNull
 import kr.co.cotton.vlrgg_mobile.common.scraping.toPublicImageUrl
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrPublishedDateOrNull
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -42,6 +43,7 @@ internal class NewsParser {
                 title = title,
                 author = author,
                 publishedAt = publishedAt,
+                publishedDate = publishedAt.toVlrPublishedDateOrNull(),
             )
         }
 

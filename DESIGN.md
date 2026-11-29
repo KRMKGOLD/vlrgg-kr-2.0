@@ -1,6 +1,6 @@
 # Design System: VLR.GG Mobile v3 — Scoreline
 
-> **코드 적용:** 이 문서와 `.fig`는 v3 디자인 계약이고, 앱(`feat/v3-design`)에 모두 적용했다(2026-11-12). 서버 날짜 field는 아직 없어 그 값은 원문으로 보인다. 남은 기기 검증은 [적용 순서](#11-적용-순서와-범위-밖)를 따른다.
+> **코드 적용:** 이 문서와 `.fig`는 v3 디자인 계약이고, 앱(`feat/v3-design`)에 모두 적용했다(2026-11-12). 서버 날짜 field는 2026-11-29에 구현했다(배포 전 서버에서는 원문 날짜). 남은 기기 검증은 [적용 순서](#11-적용-순서와-범위-밖)를 따른다.
 
 - **Status:** Active — v3 채택 (2026-11-05), 앱 적용 완료 (2026-11-12, `feat/v3-design`, [구현 상태](#1-구현-상태) 참조).
 - **Design source:** [`docs/design/fig/vlrgg-mobile-v3.fig`](docs/design/fig/vlrgg-mobile-v3.fig) (OpenPencil). 작업 기록과 캔버스 구성은 [v3 디자인 기록](docs/design/v3-redesign.md)에 있다.
@@ -10,7 +10,7 @@
 
 ## 1. 구현 상태
 
-v3를 `feat/v3-design`에 모두 적용했다. 기반(토큰·서체·아이콘)은 2026-11-11, chrome·컨트롤·피드백·목록·상세 공통 컴포넌트와 화면 12계열 배치는 2026-11-12에 적용했다. 앱 쪽 한국어 날짜 포맷은 구현했지만 서버 날짜 field(`publishedDate`, `startDate`·`endDate`, Event Matches `date`, `scheduledDate`·`scheduledTime`, `playedDate`)는 아직 없어 실서버에서는 원문 날짜가 보인다.
+v3를 `feat/v3-design`에 모두 적용했다. 기반(토큰·서체·아이콘)은 2026-11-11, chrome·컨트롤·피드백·목록·상세 공통 컴포넌트와 화면 12계열 배치는 2026-11-12에 적용했다. 앱 쪽 한국어 날짜 포맷과 서버 날짜 field(`publishedDate`, `startDate`·`endDate`, Event Matches `date`, `scheduledDate`·`scheduledTime`, `playedDate`)를 구현했다(서버 2026-11-29). 서버 배포 전에는 실서버에서 원문 날짜가 보인다.
 
 - 당시 Pencil `.pen`(현재 `.fig`)은 앱·기능 계약을 따르도록 고쳤다(2026-11-12, [v3 디자인 기록](docs/design/v3-redesign.md#상태-case-결정)): 경기 상세 취소·부분 정보의 맵 문구, 팀·선수 로딩 중 즐겨찾기 별 숨김, 선수 hero 메타(실명 · 국가명 · 국가 코드, 다음 줄 별칭), `결과 미정` 점수 `—`.
 
@@ -21,7 +21,7 @@ v3를 `feat/v3-design`에 모두 적용했다. 기반(토큰·서체·아이콘)
 - 목록·상세 컴포넌트(2026-11-12): `LogoSlot`, `MatchRow`(경기 목록·대회 경기 탭), `NewsRow`(뉴스 목록 첫 기사 `headline`·대회 뉴스·팀 뉴스), `IdentityRow`(대회 목록·시리즈 대회·팀 로스터·스태프·마이페이지 선수·선수 현재 팀), `TeamMatchRow`(팀 예정·최근 경기, 선수 최근 경기), v3 `VlrStatsTable`(선수 요원 기록·대회 통계), `DetailTopBand`·`EntityHero`(팀·선수·대회·시리즈 상세, 로딩은 `SkeletonHero`). `StatusChip`의 v2 `Loss`·`Partial` 변형은 없앴다. 검색 결과 행은 검색만 써서 검색 화면 안에 두었다.
 - 상단 inset: `RootHeader`·`DetailHeader`·검색 헤더가 상태바 영역을 직접 칠하고, 앱 runtime은 위쪽 inset을 화면에 넘긴다. 어두운 띠가 보이는 동안 `LightStatusBarIconsEffect`가 밝은 상태바 아이콘을 요청하고, 마지막 띠가 사라지면 루트의 어두운 아이콘으로 돌아온다(Android `WindowInsetsController`, iOS 앱 전체 status bar style — `UIViewControllerBasedStatusBarAppearance` 끔).
 - 대회 목록·시리즈 행은 그룹·섹션 제목이 상태를 나타낸다. 섞인 상태만 따로 표시한다: 종료 그룹의 중단 대회는 메타 앞에 `중단`(시리즈 `일시 중지`), 시리즈 예정 섹션의 진행 중 대회는 `진행 중` 상태 chip. 대회 상세 hero·탭은 탭 내용과 한 스크롤로 묶여 hero부터 접히고, hero 메타 줄은 최대 3줄이다. 팀 경기 행 제목은 `vs 상대 팀`이다.
-- 뉴스 목록·상세(2026-11-12): `.fig` `10`·`11`대로 적용했다. 목록 끝 추가 로딩은 스피너 대신 기사 행 스켈레톤 한 줄(진행 중 semantics)이고, 목록 게시일은 `publishedDate`가 있으면 `2026년 9월 19일`, 없으면 원문이다(서버 field는 미구현). 상세는 밝은 헤더 + `title` 제목 + `작성자 · 날짜 시각` + `article` 본문이며, 본문 이미지는 184dp `surface-sunken` 자리에 그리고 실패하면 `image` 아이콘을 둔다. 본문 없음은 기사 제목 없이 State panel만 둔다. 소제목·인용 블록은 서버 응답에 없어 그리지 않는다.
+- 뉴스 목록·상세(2026-11-12): `.fig` `10`·`11`대로 적용했다. 목록 끝 추가 로딩은 스피너 대신 기사 행 스켈레톤 한 줄(진행 중 semantics)이고, 목록 게시일은 `publishedDate`가 있으면 `2026년 9월 19일`, 없으면 원문이다. 상세는 밝은 헤더 + `title` 제목 + `작성자 · 날짜 시각` + `article` 본문이며, 본문 이미지는 184dp `surface-sunken` 자리에 그리고 실패하면 `image` 아이콘을 둔다. 본문 없음은 기사 제목 없이 State panel만 둔다. 소제목·인용 블록은 서버 응답에 없어 그리지 않는다.
 - 경기 목록·상세(2026-11-12): `.fig` `20`·`21`대로 적용했다. 목록 날짜 헤더는 `한국 시간` 메타를 두고 그룹 사이를 8dp `canvas`로 띄우며, 로딩은 경기 행 스켈레톤(추가 로딩은 한 줄 + 진행 중 semantics)이다. 상세는 Scoreboard hero·Map row·Head to head row를 경기 상세 화면 안에 두었다(다른 화면이 쓰지 않아 `ui/component`로 올리지 않음). 맵 범례는 응답에 팀 tag가 없어 팀 이름을 쓴다. 상대 전적 행은 2026-11-18에 좌우 16dp 대칭·중앙 고정 점수 열·chevron 없음으로 바꿔 각 행의 `:`가 화면 가로 중앙선에 고정된다(hero는 점수 묶음 전체를 가운데 두므로, 같은 화면 중앙선을 공유할 뿐 hero 점수 배치와 같은 규칙은 아니다).
 - 대회 목록·상세·시리즈(2026-11-12): `.fig` `40`·`41`·`42`대로 적용했다. 그룹·섹션 제목은 `진행 중`·`예정`·`종료 · 중단`, `예정 대회`·`완료 대회`와 개수(빈 그룹은 개수 없음)이고 흰 섹션 사이를 8dp `canvas`로 띄운다. 대회 상세 경기 탭은 item `date`로 연속한 같은 날짜를 묶어 경기 목록과 같은 날짜 헤더를 두고, 통계 고정 열 머리는 `선수`다. 로딩은 스피너 대신 행·경기 행 스켈레톤(진행 중 semantics)이고, 대회 목록 행 스켈레톤은 Identity row 배치(40dp 로고 자리·제목·메타·48dp trailing)를, 통계 탭 스켈레톤은 표 구조(40dp 머리, 120dp 고정 열과 오른쪽 구분선, 52dp 행)를 따른다(2026-11-15). 기간은 `9월 12일 ~ 10월 4일`로 표시하고 `부터`·`까지`로 낭독한다(`IdentityRow`·`EntityHero` 메타 낭독 문구). 서버 field가 없으면 원문이다.
 - 마이페이지(2026-11-12): `.fig` `30`대로 적용했다. 섹션 제목은 `팀`·`선수`와 보이는 개수(제거 중에는 숨긴 대상을 뺀 수)이고, 흰 섹션 사이 8dp `canvas` 아래에 `즐겨찾기는 이 기기에만 저장됩니다.` 안내를 둔다. Favorite tile은 마이페이지만 써서 화면 안에 두었고, 같은 행의 두 타일은 높이를 맞추며 글꼴 확대 시 함께 늘어난다. 섹션 로딩은 스피너 대신 타일·행 스켈레톤(진행 중 semantics)이다. LogoSlot 48dp 자리 표시 글자는 16sp다.

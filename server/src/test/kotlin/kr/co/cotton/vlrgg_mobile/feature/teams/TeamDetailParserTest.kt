@@ -25,6 +25,19 @@ class TeamDetailParserTest {
             listOf("700755/kiwoom-drx-releases-rookie-hermes", "672565/rrq-and-krx-eliminate-dfm"),
             source.news.map { it.reference.value },
         )
+        assertEquals(listOf("2026/06/17", "2026/05/10"), source.news.map(TeamNewsSource::publishedDateText))
+        assertEquals(listOf("2026-06-17", "2026-05-10"), source.news.map(TeamNewsSource::publishedDate))
+    }
+
+    @Test
+    fun `parser keeps Team news date text and leaves publishedDate null outside the numeric date form`() {
+        listOf("2026/02/30", "2026/6/17", "June 17, 2026x", "1 day ago").forEach { sourceText ->
+            val content = activeContent().let { it.copy(newsHtml = it.newsHtml.replace("2026/06/17", sourceText)) }
+            val news = parser.parse(content).news.first()
+
+            assertEquals(sourceText, news.publishedDateText)
+            assertNull(news.publishedDate, sourceText)
+        }
     }
 
     @Test
@@ -256,6 +269,8 @@ class TeamDetailParserTest {
                 opponentName = "TBD",
                 statusText = "1d 6h",
                 scheduledAtText = "2026/09/05 12:00 am",
+                scheduledDate = "2026-09-05",
+                scheduledTime = "00:00",
             )),
             source.upcomingMatches,
         )
@@ -393,6 +408,105 @@ class TeamDetailParserTest {
         assertEquals("698887", live.id)
         assertEquals("LIVE", live.statusText)
         assertEquals("0 : 2", source.recentMatches.single().statusText)
+    }
+
+    @Test
+    fun `parser structures the Team match date and time and keeps scheduledAtText`() {
+        val source = parser.parse(activeContent())
+
+        val upcoming = source.upcomingMatches.single()
+        assertEquals("2026/07/17 7:00 pm", upcoming.scheduledAtText)
+        assertEquals("2026-07-17", upcoming.scheduledDate)
+        assertEquals("19:00", upcoming.scheduledTime)
+        val recent = source.recentMatches.single()
+        assertEquals("2026/05/30 1:00 am", recent.scheduledAtText)
+        assertEquals("2026-05-30", recent.scheduledDate)
+        assertEquals("01:00", recent.scheduledTime)
+    }
+
+    @Test
+    fun `parser leaves only scheduledTime null when the source has no time part`() {
+        val match = upcomingWithDateCell("<div>2026/07/17</div>")
+
+        assertEquals("2026/07/17", match.scheduledAtText)
+        assertEquals("2026-07-17", match.scheduledDate)
+        assertNull(match.scheduledTime)
+    }
+
+    @Test
+    fun `parser leaves both schedule values null when the date is not a strict numeric date`() {
+        listOf("2026-07-17", "2026/7/17", "Jul 17").forEach { dateText ->
+            val match = upcomingWithDateCell("<div>$dateText</div>7:00 pm")
+
+            assertEquals("$dateText 7:00 pm", match.scheduledAtText, dateText)
+            assertNull(match.scheduledDate, dateText)
+            assertNull(match.scheduledTime, dateText)
+        }
+    }
+
+    @Test
+    fun `parser leaves both schedule values null for a date that does not exist`() {
+        val match = upcomingWithDateCell("<div>2026/02/30</div>7:00 pm")
+
+        assertEquals("2026/02/30 7:00 pm", match.scheduledAtText)
+        assertNull(match.scheduledDate)
+        assertNull(match.scheduledTime)
+    }
+
+    @Test
+    fun `parser leaves both schedule values null when a present time part is unreadable`() {
+        listOf("TBD", "19:00", "13:00 pm").forEach { timeText ->
+            val match = upcomingWithDateCell("<div>2026/07/17</div>$timeText")
+
+            assertEquals("2026/07/17 $timeText", match.scheduledAtText, timeText)
+            assertNull(match.scheduledDate, timeText)
+            assertNull(match.scheduledTime, timeText)
+        }
+    }
+
+    @Test
+    fun `parser treats text in other children of the date cell as the time part`() {
+        listOf("<span>TBD</span>", "<span>19:00</span>", "7:00 pm <span>TBD</span>").forEach { timeHtml ->
+            val match = upcomingWithDateCell("<div>2026/07/17</div>$timeHtml")
+
+            assertNull(match.scheduledDate, timeHtml)
+            assertNull(match.scheduledTime, timeHtml)
+        }
+        assertEquals("2026/07/17 TBD", upcomingWithDateCell("<div>2026/07/17</div><span>TBD</span>").scheduledAtText)
+
+        listOf("<span>7:00 pm</span>", "7:00 <span>pm</span>").forEach { timeHtml ->
+            val match = upcomingWithDateCell("<div>2026/07/17</div>$timeHtml")
+
+            assertEquals("2026-07-17", match.scheduledDate, timeHtml)
+            assertEquals("19:00", match.scheduledTime, timeHtml)
+        }
+    }
+
+    @Test
+    fun `parser leaves only scheduledTime null when other children of the date cell are empty`() {
+        val match = upcomingWithDateCell("<div>2026/07/17</div><span> </span>")
+
+        assertEquals("2026-07-17", match.scheduledDate)
+        assertNull(match.scheduledTime)
+    }
+
+    @Test
+    fun `parser leaves both schedule values null when the date cell has no date child`() {
+        val match = upcomingWithDateCell("2026/07/17 7:00 pm")
+
+        assertEquals("2026/07/17 7:00 pm", match.scheduledAtText)
+        assertNull(match.scheduledDate)
+        assertNull(match.scheduledTime)
+    }
+
+    private fun upcomingWithDateCell(cellHtml: String): TeamMatchSource {
+        val sourceCell = "<div class=\"m-item-date\"><div>2026/07/17</div>7:00 pm</div>"
+        val overview = fixture("active-team-overview.html")
+        assertTrue(overview.contains(sourceCell))
+        val content = activeContent().copy(
+            overviewHtml = overview.replaceFirst(sourceCell, "<div class=\"m-item-date\">$cellHtml</div>"),
+        )
+        return parser.parse(content).upcomingMatches.single()
     }
 
     private fun activeContent() = TeamDetailUpstreamContent(

@@ -6,6 +6,9 @@ import kr.co.cotton.vlrgg_mobile.common.scraping.parseSource
 import kr.co.cotton.vlrgg_mobile.common.scraping.requiredText
 import kr.co.cotton.vlrgg_mobile.common.scraping.sourceStructureError
 import kr.co.cotton.vlrgg_mobile.common.scraping.toPublicImageUrl
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrDisplayTimeOrNull
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrPublishedDateOrNull
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrSlashDateOrNull
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -104,6 +107,8 @@ internal class TeamDetailParser {
             ?: sourceStructureError("Match opponent name is missing.")
 
         val event = element.selectFirst(MATCH_EVENT_SELECTOR)
+        val dateElement = element.selectFirst(MATCH_DATE_SELECTOR)
+        val schedule = dateElement?.scheduleOrNull()
         return TeamMatchSource(
             id = id,
             eventName = event?.children()?.firstOrNull()?.normalizedTextOrNull(),
@@ -111,9 +116,27 @@ internal class TeamDetailParser {
             teamName = teamName,
             opponentName = opponentName,
             statusText = element.selectFirst(MATCH_RESULT_SELECTOR)?.normalizedTextOrNull(),
-            scheduledAtText = element.selectFirst(MATCH_DATE_SELECTOR)?.normalizedTextOrNull(),
+            scheduledAtText = dateElement?.normalizedTextOrNull(),
+            scheduledDate = schedule?.date,
+            scheduledTime = schedule?.time,
         )
     }
+
+    /**
+     * `.m-item-date` is `<div>2026/07/17</div>7:00 pm`: the first child holds the date and everything else in
+     * the cell (own text and any other child text) is the time part. An unreadable date, or a time part that is
+     * present but is not `h:mm a`, yields neither value; only an empty time part leaves the time alone null.
+     */
+    private fun Element.scheduleOrNull(): TeamMatchSchedule? {
+        val dateChild = children().firstOrNull()?.takeIf { child -> child.normalName() == "div" } ?: return null
+        val date = dateChild.normalizedTextOrNull()?.toVlrSlashDateOrNull() ?: return null
+        val timeText = clone().apply { child(0).remove() }.normalizedTextOrNull()
+            ?: return TeamMatchSchedule(date = date, time = null)
+        val time = timeText.toVlrDisplayTimeOrNull() ?: return null
+        return TeamMatchSchedule(date = date, time = time)
+    }
+
+    private data class TeamMatchSchedule(val date: String, val time: String?)
 
     private fun Element.directCanonicalTeamName(): String? = children()
         .filter { it.hasClass(MATCH_TEAM_NAME_CLASS) }
@@ -183,10 +206,12 @@ internal class TeamDetailParser {
         val title = element.attr("title").normalizedTextOrNull()
             ?: element.children().firstOrNull { !it.hasClass(NEWS_DATE_CLASS) }?.normalizedTextOrNull()
             ?: sourceStructureError("News title is missing.")
+        val publishedDateText = element.selectFirst(".$NEWS_DATE_CLASS")?.normalizedTextOrNull()
         return TeamNewsSource(
             reference = reference,
             title = title,
-            publishedDateText = element.selectFirst(".$NEWS_DATE_CLASS")?.normalizedTextOrNull(),
+            publishedDateText = publishedDateText,
+            publishedDate = publishedDateText?.toVlrPublishedDateOrNull(),
         )
     }
 

@@ -1,6 +1,10 @@
 package kr.co.cotton.vlrgg_mobile.feature.matches
 
+import io.ktor.serialization.kotlinx.json.DefaultJson
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kr.co.cotton.vlrgg_mobile.common.http.UpstreamNetworkFailure
 import kotlin.test.*
 
@@ -28,6 +32,11 @@ class MatchesServiceTest {
         assertEquals("709685", response.groups.single().matches.single().id)
         assertEquals("2026-07-13", response.groups.single().date)
         assertEquals("17:00", response.groups.single().matches.single().time)
+        assertNull(response.groups.single().matches.single().date)
+        val summaryJson = DefaultJson.encodeToJsonElement(MatchesPageResponse.serializer(), response)
+            .jsonObject.getValue("groups").jsonArray.single().jsonObject
+            .getValue("matches").jsonArray.single().jsonObject
+        assertEquals(JsonNull, summaryJson["date"])
         assertNull(response.groups.single().matches.single().homeTeam.imageUrl)
         assertNull(response.groups.single().matches.single().awayTeam.imageUrl)
 

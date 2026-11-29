@@ -29,6 +29,8 @@ class NewsRoutesTest {
         assertEquals(1, listJson["page"]?.jsonPrimitive?.int)
         assertEquals(2, listJson["nextPage"]?.jsonPrimitive?.int)
         assertEquals("101/champions-run", listJson["items"]?.jsonArray?.first()?.jsonObject?.get("reference")?.jsonPrimitive?.content)
+        assertEquals("July 13, 2026", listJson["items"]?.jsonArray?.first()?.jsonObject?.get("publishedAt")?.jsonPrimitive?.content)
+        assertEquals("2026-07-13", listJson["items"]?.jsonArray?.first()?.jsonObject?.get("publishedDate")?.jsonPrimitive?.content)
 
         val detailResponse = client.get("/api/v1/news/101/champions-run")
         val detailBody = detailResponse.bodyAsText()

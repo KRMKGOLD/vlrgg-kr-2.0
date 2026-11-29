@@ -17,6 +17,10 @@ data class EventSummaryResponse(
     val name: String,
     val status: EventStatus,
     val dateLabel: String? = null,
+    /** ISO-8601 month-day (`--09-13`) of the period start in [dateLabel]; no year. */
+    val startDate: String? = null,
+    /** ISO-8601 month-day of the period end. Null with a non-null [startDate] only for a `TBD` end. */
+    val endDate: String? = null,
     val regionCode: String? = null,
     val imageUrl: String? = null,
 )
@@ -43,6 +47,10 @@ data class EventDetailResponse(
     /** VLR.GG does not expose an Event status on every detail page. */
     val status: EventStatus? = null,
     val dateLabel: String? = null,
+    /** ISO-8601 month-day (`--09-13`) of the period start in [dateLabel]; no year. */
+    val startDate: String? = null,
+    /** ISO-8601 month-day of the period end. Null with a non-null [startDate] only for a `TBD` end. */
+    val endDate: String? = null,
     val location: String? = null,
     val series: String? = null,
     val description: String? = null,
@@ -67,6 +75,8 @@ data class EventNewsResponse(
     /** Event news pages do not always expose an author. */
     val author: String? = null,
     val publishedAt: String,
+    /** ISO-8601 local date of [publishedAt] in VLR.GG's display time zone; not an instant. */
+    val publishedDate: String? = null,
 )
 
 @Serializable

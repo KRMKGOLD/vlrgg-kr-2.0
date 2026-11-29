@@ -42,6 +42,13 @@ class TeamDetailRoutesTest {
             "700755/kiwoom-drx-releases-rookie-hermes",
             body["news"]?.jsonArray?.first()?.jsonObject?.get("reference")?.jsonPrimitive?.content,
         )
+        val news = body.getValue("news").jsonArray.first().jsonObject
+        assertEquals(JsonPrimitive("2026/06/17"), news["publishedDateText"])
+        assertEquals(JsonPrimitive("2026-06-17"), news["publishedDate"])
+        val upcoming = body.getValue("upcomingMatches").jsonArray.single().jsonObject
+        assertEquals(JsonPrimitive("2026/07/17 7:00 pm"), upcoming["scheduledAtText"])
+        assertEquals(JsonPrimitive("2026-07-17"), upcoming["scheduledDate"])
+        assertEquals(JsonPrimitive("19:00"), upcoming["scheduledTime"])
     }
 
     @Test

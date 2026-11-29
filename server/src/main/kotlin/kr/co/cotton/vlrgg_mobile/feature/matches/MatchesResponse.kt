@@ -26,6 +26,12 @@ data class MatchSummaryResponse(
     val timeLabel: String,
     /** ISO-8601 local time (`HH:mm`) of [timeLabel] in VLR.GG's display time zone; not an instant. */
     val time: String? = null,
+    /**
+     * ISO-8601 local date of the date group an Event Matches item belongs to. Only
+     * `/api/v1/events/{id}/matches` fills it; Matches list and detail summaries leave it null and use the
+     * group `date` instead.
+     */
+    val date: String? = null,
     val relativeTimeLabel: String? = null,
     val homeTeam: MatchTeamResponse,
     val awayTeam: MatchTeamResponse,

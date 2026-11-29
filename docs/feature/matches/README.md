@@ -262,14 +262,14 @@ GET /api/v1/matches/{matchId}
 
 #### 앱 호환성
 
-- 앱은 새 field가 없거나 null인 응답에서도 동작해야 한다. 현재 production 서버는 이 field를 내려주지 않는다. 새 field가 없으면 기존 label을 그대로 표시한다.
+- 앱은 새 field가 없거나 null인 응답에서도 동작해야 한다. 이 field를 추가하기 전 서버(구서버)는 이 field를 내려주지 않는다. 새 field가 없으면 기존 label을 그대로 표시한다.
 - 앱 JSON 설정은 `ignoreUnknownKeys = true`라서 `0.1.0(2)`는 추가 field를 무시한다.
 - 새 앱 + 구서버 조합에서 구서버의 `scheduledAt`은 틀린 값이므로 앱이 쓰지 않는다. 구서버에는 `scheduledAtUtc`가 없어서 앱이 `timeLabel`로 돌아간다.
 - 새 서버를 배포하면 `0.1.0(2)`가 원문으로 표시하는 Match Detail `scheduledAt`이 서머타임 기간 4시간 늦어진다. 이것은 실제 시작 시각으로 바로잡히는 변화다.
 
 #### 한국어 표시 확장 (2026-11-10)
 
-v3 디자인 적용에 맞춰 한국어 UI를 기준으로 모든 날짜·시각을 한국어로 표시하기로 했다(2026-11-10 결정). 위 조사에서 "변경 없음"이던 값을 서울에서 다시 요청해 확인했다. 아래 field는 계약이며 서버 구현은 v3 적용 작업에서 한다. 구현 전까지 앱은 원문으로 대신 표시한다.
+v3 디자인 적용에 맞춰 한국어 UI를 기준으로 모든 날짜·시각을 한국어로 표시하기로 했다(2026-11-10 결정). 위 조사에서 "변경 없음"이던 값을 서울에서 다시 요청해 확인했다. 아래 field는 계약이며 서버 구현을 마쳤다(2026-11-29). field가 없거나 null이면 앱은 원문으로 대신 표시한다.
 
 | 화면 (endpoint) | 원문 (2026-11-10 실측) | 서버 결정 |
 |---|---|---|
@@ -279,7 +279,7 @@ v3 디자인 적용에 맞춰 한국어 UI를 기준으로 모든 날짜·시각
 | Events 목록·Series의 `dateLabel` | `Nov 5—16`, `Sep 13—Dec 25`, `Dec 17`, `Nov 1—TBD`(목록 103건 전수, 이 네 형식뿐이며 연도 없음) | `dateLabel` 유지, `startDate`·`endDate` 추가 |
 | Event Detail의 `dateLabel` | `Sep 13 – Dec 25, 2026`(연도 포함) | 같은 field 추가 |
 | Team Detail 경기 행 | `scheduledAtText` `2026/08/28 7:05 pm`, 예정 경기 `statusText`는 ETA 원문 `1d 6h`, 종료 경기는 점수 `0 : 2` | `scheduledDate`·`scheduledTime` 추가. `statusText`는 구조화하지 않음 |
-| Player 최근 경기 | `playedOn` `2026/08/02` | `playedDate` 추가 |
+| Player 최근 경기 | vlr.gg 원문 `2026/08/02`. 서버 `playedOn`은 이를 ISO `2026-08-02`로 바꿔 보낸다 | `playedDate` 추가 |
 
 | Endpoint | Field | 형식 | 의미 | null 조건 |
 |---|---|---|---|---|
@@ -292,6 +292,8 @@ v3 디자인 적용에 맞춰 한국어 UI를 기준으로 모든 날짜·시각
 - 기존 원문 field(`publishedAt`, `publishedDateText`, `dateLabel`, `scheduledAtText`, `playedOn`, `statusText`)는 삭제하지 않고 의미도 바꾸지 않는다. 배포된 앱이 이 field를 쓴다.
 - Team·Player 날짜·시각도 Matches 목록처럼 vlr.gg가 요청 위치로 고른 시간대(서울 리전·로컬은 KST)로 렌더된 값이라, 앱은 시간대를 변환하지 않는다.
 - Event Matches 응답의 순서는 바꾸지 않는다(원본은 날짜 오름차순). 앱이 연속한 같은 `date`를 하나의 날짜 헤더로 묶는다.
+- item `date`는 `/api/v1/events/{id}/matches`만 채운다. 같은 `MatchSummaryResponse`를 쓰는 `/api/v1/matches/*` summary에서는 항상 null이며, Matches 목록은 group `date`를 쓴다.
+- Event Detail 기간은 실측한 형식(다른 달 `Sep 13 – Dec 25, 2026`, 같은 달 `Nov 22–28, 2026`, 하루 `Dec 17, 2026`)만 읽는다. 끝이 `TBD`인 형식과 시작에 연도를 표기하는 형식(연도 넘김)은 아직 확인하지 못해 `startDate`·`endDate`를 둘 다 null로 두며, 앱은 `dateLabel` 원문을 표시한다.
 
 #### 앱 표시 규칙
 
@@ -306,7 +308,7 @@ v3 디자인 적용에 맞춰 한국어 UI를 기준으로 모든 날짜·시각
 | Events 목록·Event Detail·Series 기간 | `startDate`·`endDate`. Domain 타입은 `LocalDate`가 아니라 `EventMonthDay(month, day)`다(연도 없음, 2월 29일 허용) | `9월 12일 ~ 10월 4일`, 같은 달 `11월 20일 ~ 23일`, 하루 `12월 17일`, 끝 미정 `11월 1일 ~ 미정` | `dateLabel` 원문 |
 | Team Detail 경기 날짜·시각 | `scheduledDate`·`scheduledTime` | `9월 24일 오후 6:00`, `scheduledTime`만 null(원문에 시각이 없음)이면 `9월 24일` | `scheduledDate`가 null(날짜 형식이 다르거나 시각 부분을 읽지 못함)이면 `scheduledAtText` 원문 |
 | Team Detail 경기 상태 | `statusText` | 남은 시간 원문이면 아래 남은 시간 규칙으로 `1일 6시간 후`. 점수·`LIVE` 같은 다른 원문은 그대로 | — |
-| Player 최근 경기 날짜 | `playedDate` | `7월 12일` | `playedOn` 원문 |
+| Player 최근 경기 날짜 | `playedDate` | `7월 12일` | `playedOn` 값 그대로 (서버가 ISO `2026-08-02`로 보낸 값) |
 | Matches 목록·Event Matches 예정 경기 남은 시간 | `relativeTimeLabel` | `22m` → `22분 후`, `10h 32m` → `10시간 32분 후`, `1d 1h` → `1일 1시간 후` | 표시하지 않음 |
 | Match Detail hero 시각 | `scheduledAtUtc` | 기기 시간대 기준 `2026년 10월 27일 (화) 오전 3:00` | `timeLabel` 원문 (`scheduledAtUtc`가 없거나 null이거나 파싱 실패) |
 | Match Detail hero 보조 정보 | `relativeTimeLabel`, `seriesFormat` | 예정 경기만 `22분 후 · Bo3`, 그 외 `Bo3` | 값이 있는 항목만 표시 |

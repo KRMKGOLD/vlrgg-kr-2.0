@@ -7,6 +7,11 @@ import io.ktor.server.application.*
 import io.ktor.server.routing.*
 import io.ktor.server.testing.*
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kr.co.cotton.vlrgg_mobile.common.http.ApiErrorCode
 import kr.co.cotton.vlrgg_mobile.common.http.ApiErrorResponse
 import kr.co.cotton.vlrgg_mobile.common.http.UpstreamNetworkFailure
@@ -42,6 +47,33 @@ class EventsRoutesTest {
             EventStatsAvailability.AVAILABLE,
             Json.decodeFromString<EventStatsResponse>(statsResponse.bodyAsText()).availability,
         )
+    }
+
+    @Test
+    fun `event routes serialize structured display dates next to the source text`() = testApplication {
+        application { module(eventsService = createEventsService(fixtureTransport())) }
+
+        val ongoing = client.get("/api/v1/events").jsonBody().getValue("ongoing").jsonArray.single().jsonObject
+        val upcoming = client.get("/api/v1/events").jsonBody().getValue("upcoming").jsonArray.single().jsonObject
+        assertEquals(JsonPrimitive("May 1—20"), ongoing["dateLabel"])
+        assertEquals(JsonPrimitive("--05-01"), ongoing["startDate"])
+        assertEquals(JsonPrimitive("--05-20"), ongoing["endDate"])
+        assertEquals(JsonNull, upcoming["dateLabel"])
+        assertEquals(JsonNull, upcoming["startDate"])
+        assertEquals(JsonNull, upcoming["endDate"])
+
+        val detail = client.get("/api/v1/events/100").jsonBody()
+        assertEquals(JsonPrimitive("May 1 – May 20, 2026"), detail["dateLabel"])
+        assertEquals(JsonPrimitive("--05-01"), detail["startDate"])
+        assertEquals(JsonPrimitive("--05-20"), detail["endDate"])
+
+        val matches = client.get("/api/v1/events/100/matches").jsonBody().getValue("items").jsonArray.map { it.jsonObject }
+        assertEquals(listOf(JsonPrimitive("2026-05-01"), JsonPrimitive("2026-05-01")), matches.map { it["date"] })
+
+        val news = client.get("/api/v1/events/100/news").jsonBody().getValue("items").jsonArray.single().jsonObject
+
+        assertEquals(JsonPrimitive("2026/05/20"), news["publishedAt"])
+        assertEquals(JsonPrimitive("2026-05-20"), news["publishedDate"])
     }
 
     @Test
@@ -152,4 +184,6 @@ class EventsRoutesTest {
     private fun fixture(name: String): String = checkNotNull(
         javaClass.classLoader.getResource("events/$name"),
     ).readText()
+
+    private suspend fun HttpResponse.jsonBody(): JsonObject = Json.parseToJsonElement(bodyAsText()).jsonObject
 }

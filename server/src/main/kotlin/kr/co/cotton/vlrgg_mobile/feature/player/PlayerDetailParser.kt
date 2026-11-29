@@ -9,6 +9,7 @@ import kr.co.cotton.vlrgg_mobile.common.scraping.parseSource
 import kr.co.cotton.vlrgg_mobile.common.scraping.requiredText
 import kr.co.cotton.vlrgg_mobile.common.scraping.sourceStructureError
 import kr.co.cotton.vlrgg_mobile.common.scraping.toPublicImageUrl
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrSlashDateOrNull
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -133,6 +134,7 @@ internal class PlayerDetailParser {
         if (teams.size != REQUIRED_TEAM_COUNT) sourceStructureError("Recent Match must contain two teams.")
         val result = card.selectFirst(MATCH_RESULT_SELECTOR)
         val scores = result?.select("span").orEmpty()
+        val playedText = card.selectFirst(MATCH_DATE_SELECTOR)?.children()?.firstOrNull()?.normalizedTextOrNull()
         return PlayerRecentMatchSource(
             id = id,
             eventName = eventName,
@@ -142,8 +144,8 @@ internal class PlayerDetailParser {
             teamAScore = scores.getOrNull(0)?.nonNegativeIntOrNull(),
             teamBScore = scores.getOrNull(1)?.nonNegativeIntOrNull(),
             outcome = (card.classNames() + (result?.classNames().orEmpty())).toMatchOutcome(),
-            playedOn = card.selectFirst(MATCH_DATE_SELECTOR)?.children()?.firstOrNull()
-                ?.normalizedTextOrNull()?.toIsoDateOrNull(),
+            playedOn = playedText?.toIsoDateOrNull(),
+            playedDate = playedText?.toVlrSlashDateOrNull(),
         )
     }
 

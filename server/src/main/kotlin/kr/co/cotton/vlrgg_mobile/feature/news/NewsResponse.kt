@@ -19,6 +19,8 @@ data class NewsSummaryResponse(
     val author: String,
     /** Source-provided publication timestamp, intentionally unformatted for the UI. */
     val publishedAt: String,
+    /** ISO-8601 local date of [publishedAt] in VLR.GG's display time zone; not an instant. */
+    val publishedDate: String? = null,
 )
 
 /** Versioned contract for GET /api/v1/news/{articleId}/{slug}. */

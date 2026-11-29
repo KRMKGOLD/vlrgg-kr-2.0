@@ -1,6 +1,10 @@
 package kr.co.cotton.vlrgg_mobile.feature.player
 
 import io.ktor.http.*
+import io.ktor.serialization.kotlinx.json.DefaultJson
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kr.co.cotton.vlrgg_mobile.common.http.UpstreamNetworkFailure
@@ -20,6 +24,7 @@ class PlayerDetailMapperServiceTest {
             teamBScore = null,
             outcome = PlayerMatchOutcomeSource.UNKNOWN,
             playedOn = null,
+            playedDate = null,
         )
         val response = PlayerDetailMapper().map(
             PlayerId.fromPath("9999999999"),
@@ -40,6 +45,10 @@ class PlayerDetailMapperServiceTest {
         assertNull(response.agentStats.single().roundsPlayed)
         assertEquals(5, response.recentMatches.size)
         assertEquals("5", response.recentMatches.last().id)
+        val recentJson = DefaultJson.encodeToJsonElement(PlayerDetailResponse.serializer(), response)
+            .jsonObject.getValue("recentMatches").jsonArray.first().jsonObject
+        assertEquals(JsonNull, recentJson["playedOn"])
+        assertEquals(JsonNull, recentJson["playedDate"])
     }
 
     @Test

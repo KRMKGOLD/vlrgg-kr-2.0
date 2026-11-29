@@ -53,6 +53,7 @@ internal data class PlayerRecentMatchSource(
     val teamBScore: Int?,
     val outcome: PlayerMatchOutcomeSource,
     val playedOn: String?,
+    val playedDate: String?,
 )
 
 internal data class PlayerMatchTeamSource(val name: String, val tag: String?)

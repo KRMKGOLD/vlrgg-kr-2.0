@@ -22,6 +22,8 @@ internal class SeriesMapper {
         name = source.name,
         status = source.status.toEventStatus(),
         dateLabel = source.dateLabel,
+        startDate = source.startDate,
+        endDate = source.endDate,
         regionCode = source.regionCode,
         imageUrl = source.imageUrl,
     )

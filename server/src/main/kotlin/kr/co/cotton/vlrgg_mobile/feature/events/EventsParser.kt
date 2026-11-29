@@ -7,7 +7,11 @@ import kr.co.cotton.vlrgg_mobile.common.scraping.parseSource
 import kr.co.cotton.vlrgg_mobile.common.scraping.requiredText
 import kr.co.cotton.vlrgg_mobile.common.scraping.sourceStructureError
 import kr.co.cotton.vlrgg_mobile.common.scraping.toPublicImageUrl
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrDisplayDateOrNull
 import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrDisplayTimeOrNull
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrEventDetailPeriodOrNull
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrEventListPeriodOrNull
+import kr.co.cotton.vlrgg_mobile.common.scraping.toVlrPublishedDateOrNull
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -34,12 +38,16 @@ internal class EventsParser {
     fun parseEventDetail(html: String, eventId: String): EventDetailSource = parseSafely(html) { document ->
         val header = document.selectFirst(EVENT_HEADER_SELECTOR)
             ?: sourceStructureError("Event header is missing.")
+        val dateLabel = header.metaValue("Dates")
+        val period = dateLabel?.toVlrEventDetailPeriodOrNull()
 
         EventDetailSource(
             id = eventId,
             name = header.requiredText(EVENT_NAME_SELECTOR, "Event name is missing."),
             status = header.selectFirst(EVENT_STATUS_SELECTOR)?.statusToken()?.toEventStatus(),
-            dateLabel = header.metaValue("Dates"),
+            dateLabel = dateLabel,
+            startDate = period?.startDate,
+            endDate = period?.endDate,
             location = header.metaValue("Location", "Region"),
             series = header.selectFirst(EVENT_SERIES_SELECTOR)?.normalizedText().orNullIfBlank(),
             description = header.selectFirst(EVENT_DESCRIPTION_SELECTOR)?.normalizedText().orNullIfBlank(),
@@ -96,6 +104,8 @@ internal class EventsParser {
     private fun parseEventSummary(card: Element): EventSummarySource {
         val statusElement = card.selectFirst(EVENT_STATUS_SELECTOR)
             ?: sourceStructureError("Event status is missing.")
+        val dateLabel = card.selectFirst(EVENT_DATE_SELECTOR)?.ownNormalizedText().orNullIfBlank()
+        val period = dateLabel?.toVlrEventListPeriodOrNull()
 
         return EventSummarySource(
             id = card.attr("href").extractId(EVENT_PATH_PATTERN)
@@ -103,7 +113,9 @@ internal class EventsParser {
             name = card.requiredText(EVENT_LIST_NAME_SELECTOR, "Event name is missing."),
             status = statusElement.statusToken().toEventStatus()
                 ?: sourceStructureError("Event status is unsupported."),
-            dateLabel = card.selectFirst(EVENT_DATE_SELECTOR)?.ownNormalizedText().orNullIfBlank(),
+            dateLabel = dateLabel,
+            startDate = period?.startDate,
+            endDate = period?.endDate,
             regionCode = card.selectFirst(EVENT_REGION_FLAG_SELECTOR)?.regionCode(),
             imageUrl = card.selectFirst(EVENT_LIST_IMAGE_SELECTOR)?.attr("src")?.toPublicImageUrl(),
         )
@@ -123,6 +135,7 @@ internal class EventsParser {
             status = card.requiredText(MATCH_STATUS_SELECTOR, "Match status is missing.").toMatchStatus(),
             timeLabel = timeLabel,
             time = timeLabel.toVlrDisplayTimeOrNull(),
+            date = card.dateGroupDateOrNull(),
             relativeTimeLabel = card.selectFirst(MATCH_RELATIVE_TIME_SELECTOR)?.normalizedText().orNullIfBlank(),
             homeTeam = parseMatchTeam(teams[HOME_TEAM_INDEX]),
             awayTeam = parseMatchTeam(teams[AWAY_TEAM_INDEX]),
@@ -136,6 +149,17 @@ internal class EventsParser {
         )
     }
 
+    /**
+     * Reads the `div.wf-label.mod-large` date group right before the `.wf-card` holding this match, the same
+     * layout and rule as the Matches list. Any other structure leaves only this match's date null.
+     */
+    private fun Element.dateGroupDateOrNull(): String? = parents()
+        .firstOrNull { ancestor -> ancestor.hasClass(MATCH_GROUP_CARD_CLASS) }
+        ?.previousElementSibling()
+        ?.takeIf { label -> label.`is`(MATCH_DATE_GROUP_SELECTOR) }
+        ?.ownText()
+        ?.toVlrDisplayDateOrNull()
+
     private fun parseMatchTeam(team: Element): EventMatchTeamSource = EventMatchTeamSource(
         name = team.requiredText(TEAM_NAME_SELECTOR, "Match team name is missing."),
     )
@@ -147,11 +171,14 @@ internal class EventsParser {
             ?: item.children().firstOrNull { child -> !child.hasClass("ge-text-light") }?.normalizedText().orNullIfBlank()
             ?: sourceStructureError("News title is missing.")
 
+        val publishedAt = item.requiredText(NEWS_DATE_SELECTOR, "News publication date is missing.")
+
         return EventNewsSource(
             reference = reference,
             title = title,
             author = item.selectFirst("[data-news-author]")?.normalizedText().orNullIfBlank(),
-            publishedAt = item.requiredText(NEWS_DATE_SELECTOR, "News publication date is missing."),
+            publishedAt = publishedAt,
+            publishedDate = publishedAt.toVlrPublishedDateOrNull(),
         )
     }
 
@@ -261,6 +288,8 @@ internal class EventsParser {
         const val EVENT_META_VALUE_SELECTOR = ".value"
         const val EVENT_MATCH_COUNT_SELECTOR = "a[href^='/event/matches/'] sup"
         const val MATCH_CARD_SELECTOR = "a.match-item[href]"
+        const val MATCH_GROUP_CARD_CLASS = "wf-card"
+        const val MATCH_DATE_GROUP_SELECTOR = "div.wf-label.mod-large"
         const val MATCH_TEAM_SELECTOR = ".match-item-vs-team"
         const val MATCH_TIME_SELECTOR = ".match-item-time"
         const val MATCH_RELATIVE_TIME_SELECTOR = ".ml-eta"

@@ -61,6 +61,8 @@ internal data class PlayerRecentMatchResponse(
     val teamBScore: Int?,
     val outcome: PlayerMatchOutcome,
     val playedOn: String?,
+    /** ISO-8601 local date read strictly from the source date text; nonexistent dates stay null. */
+    val playedDate: String? = null,
 )
 
 @Serializable

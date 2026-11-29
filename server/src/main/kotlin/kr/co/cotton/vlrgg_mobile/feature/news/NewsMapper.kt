@@ -24,6 +24,7 @@ internal class NewsMapper {
         title = source.title,
         author = source.author,
         publishedAt = source.publishedAt,
+        publishedDate = source.publishedDate,
     )
 
     private fun toBlockResponse(source: NewsSourceBlock): NewsArticleBlockResponse = when (source) {

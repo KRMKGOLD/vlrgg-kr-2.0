@@ -18,12 +18,14 @@ class NewsParserTest {
                     title = "Champions run",
                     author = "raezeri",
                     publishedAt = "July 13, 2026",
+                    publishedDate = "2026-07-13",
                 ),
                 NewsSummarySource(
                     reference = newsReference("102", "roster-update"),
                     title = "Roster update",
                     author = "jenopelle",
                     publishedAt = "July 12, 2026",
+                    publishedDate = "2026-07-12",
                 ),
             ),
             page.articles,
@@ -42,6 +44,7 @@ class NewsParserTest {
                     title = "Operational layout news",
                     author = "operational-author",
                     publishedAt = "July 13, 2026",
+                    publishedDate = "2026-07-13",
                 ),
             ),
             page.articles,
@@ -60,10 +63,24 @@ class NewsParserTest {
                     title = "Actual news card",
                     author = "news-author",
                     publishedAt = "July 13, 2026",
+                    publishedDate = "2026-07-13",
                 ),
             ),
             page.articles,
         )
+    }
+
+    @Test
+    fun `list parser keeps the source date text and leaves publishedDate null outside the long date form`() {
+        val html = readFixture("news-list-page-1.html")
+        assertTrue(html.contains("July 13, 2026"))
+
+        listOf("16 hours ago", "Jul 13, 2026", "February 30, 2026", "13 July 2026").forEach { source ->
+            val article = parser.parseList(html.replace("July 13, 2026", source), currentPage = 1).articles.first()
+
+            assertEquals(source, article.publishedAt)
+            assertNull(article.publishedDate, source)
+        }
     }
 
     @Test

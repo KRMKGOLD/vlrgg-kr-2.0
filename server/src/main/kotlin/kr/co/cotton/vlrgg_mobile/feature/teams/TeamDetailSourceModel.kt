@@ -33,6 +33,8 @@ internal data class TeamMatchSource(
     val opponentName: String,
     val statusText: String?,
     val scheduledAtText: String?,
+    val scheduledDate: String?,
+    val scheduledTime: String?,
 )
 
 internal data class TeamRosterMemberSource(
@@ -47,4 +49,5 @@ internal data class TeamNewsSource(
     val reference: NewsReference,
     val title: String,
     val publishedDateText: String?,
+    val publishedDate: String?,
 )

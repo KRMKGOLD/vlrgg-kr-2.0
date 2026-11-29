@@ -9,6 +9,8 @@ internal data class EventSummarySource(
     val name: String,
     val status: EventStatusSource,
     val dateLabel: String?,
+    val startDate: String?,
+    val endDate: String?,
     val regionCode: String?,
     val imageUrl: String?,
 )
@@ -25,6 +27,8 @@ internal data class EventDetailSource(
     val name: String,
     val status: EventStatusSource?,
     val dateLabel: String?,
+    val startDate: String?,
+    val endDate: String?,
     val location: String?,
     val series: String?,
     val description: String?,
@@ -40,6 +44,7 @@ internal data class EventMatchSource(
     val status: EventMatchStatusSource,
     val timeLabel: String,
     val time: String?,
+    val date: String?,
     val relativeTimeLabel: String?,
     val homeTeam: EventMatchTeamSource,
     val awayTeam: EventMatchTeamSource,
@@ -76,6 +81,7 @@ internal data class EventNewsSource(
     val title: String,
     val author: String?,
     val publishedAt: String,
+    val publishedDate: String?,
 )
 
 internal sealed interface EventStatsSource {

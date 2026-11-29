@@ -8,7 +8,7 @@ Events 기능은 사용자가 Valorant 대회의 현재 진행 상태를 훑고,
 
 ## 구현 상태
 
-목록·상세·Matches·News·Stats 서버 API와 앱 화면, 탭별 상태·복원, Matches/Search 진입 경로가 구현되어 있다. v3 화면(`.fig` `40`·`41`)을 적용했다(2026-11-12): 한국어 그룹 제목과 개수, 로딩 스켈레톤, 경기 탭 날짜 헤더, 한국어 기간·게시일. 앱은 2026-11-10 계약 field(`startDate`·`endDate`, Event Matches `date`, Event News `publishedDate`)를 받아 표시하지만 서버 구현 전까지는 원문을 표시한다. 자동화 검증은 완료됐지만 Android/iOS 실기기 접근성 검증은 남아 있다.
+목록·상세·Matches·News·Stats 서버 API와 앱 화면, 탭별 상태·복원, Matches/Search 진입 경로가 구현되어 있다. v3 화면(`.fig` `40`·`41`)을 적용했다(2026-11-12): 한국어 그룹 제목과 개수, 로딩 스켈레톤, 경기 탭 날짜 헤더, 한국어 기간·게시일. 앱은 2026-11-10 계약 field(`startDate`·`endDate`, Event Matches `date`, Event News `publishedDate`)를 받아 표시하고, 서버도 이 field를 구현했다(2026-11-29). field가 없으면 원문을 표시한다. 자동화 검증은 완료됐지만 Android/iOS 실기기 접근성 검증은 남아 있다.
 
 ## MVP 범위
 
@@ -191,7 +191,7 @@ GET /api/v1/events/{eventId}/stats
 ```
 
 - `matches`는 upstream Event Matches의 `series_id=all` 결과를 사용한다.
-- `matches.items`는 Matches 목록의 `MatchSummaryResponse` 계약을 재사용한다. `event`는 현재 Event의 `id`와 이름을 담고, Event 내부 단계 표시는 `event.series`에 둔다. `time`(`timeLabel`의 ISO local time)도 같은 의미로 채운다. 응답은 날짜 그룹 없이 원본 순서의 목록이며, 2026-11-10 계약으로 각 item에 원본 날짜 그룹의 `date`를 추가한다(서버 구현 예정). [Matches 날짜·시간 계약](../matches/README.md#날짜시간-계약)을 따른다.
+- `matches.items`는 Matches 목록의 `MatchSummaryResponse` 계약을 재사용한다. `event`는 현재 Event의 `id`와 이름을 담고, Event 내부 단계 표시는 `event.series`에 둔다. `time`(`timeLabel`의 ISO local time)도 같은 의미로 채운다. 응답은 날짜 그룹 없이 원본 순서의 목록이며, 2026-11-10 계약으로 각 item에 원본 날짜 그룹의 `date`를 추가한다(서버 2026-11-29 구현). [Matches 날짜·시간 계약](../matches/README.md#날짜시간-계약)을 따른다.
 - Events 목록·Event Detail의 `dateLabel`은 원문 기간 문자열이다(목록 `Nov 5—16`, 상세 `Sep 13 – Dec 25, 2026`). 2026-11-10 계약으로 서버가 `startDate`·`endDate`(연도 없는 month-day)를 추가하고 앱은 한국어로 표시한다([한국어 표시 확장](../matches/README.md#한국어-표시-확장-2026-11-10)). Event Detail bracket의 unix timestamp는 서버가 bracket을 파싱하지 않아 사용하지 않는다.
 - Event Detail 원본에는 상태가 항상 존재하지 않으므로 상세 응답의 `status`는 선택 값이다. 목록 응답의 상태 그룹은 필수다.
 - Event News 원본에는 작성자가 항상 존재하지 않으므로 Event News 요약의 `author`는 선택 값이다. 제목, canonical News reference, 작성 시각은 필수다.
