@@ -68,7 +68,7 @@ class PlayerDetailContentUiTest {
             .assertExists()
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
         onNodeWithTag(PLAYER_DETAIL_LOADING_HEADER_AVATAR_TAG).assertExists()
-        // `.pen` 51-3: row skeletons only, without section titles.
+        // `.fig` 51-3: row skeletons only, without section titles.
         listOf("현재 팀", "요원별 기록", "최근 경기").forEach { onNodeWithText(it).assertDoesNotExist() }
         onNodeWithText("stax").assertDoesNotExist()
         onNodeWithText("T1").assertDoesNotExist()
@@ -409,7 +409,7 @@ class PlayerDetailContentUiTest {
         onNode(isDialog()).assertExists()
         onNodeWithText("정보를 불러오지 못했습니다").assertIsDisplayed()
         onNodeWithText("네트워크 상태를 확인하고 다시 시도해 주세요.").assertIsDisplayed()
-        // `.pen` 51-5: the dialog sits over the skeleton, which does not read as loading.
+        // `.fig` 51-5: the dialog sits over the skeleton, which does not read as loading.
         onNodeWithTag(PLAYER_DETAIL_ERROR_SKELETON_TAG).assertExists()
         onNodeWithTag(PLAYER_DETAIL_LOADING_TAG).assertDoesNotExist()
         onNodeWithContentDescription("재시도").performClick()

@@ -1,6 +1,6 @@
 # News
 
-News는 최신 기사 목록과 구조화된 본문을 제공하고 본문의 Team·Player를 앱 Detail로 연결하는 Phase 1 기능이다. 서버·앱 구현과 자동화 검증은 완료됐고, 앱 화면은 v3 디자인(`.pen` `10`·`11`)을 적용했다(2026-11-12). 목록 `publishedDate`는 앱만 받을 준비가 됐고 서버 구현은 남아 있다. 실기기 TalkBack·VoiceOver 확인은 남아 있다. 공통 pagination·refresh·오류 계약은 [Feature Guide](../README.md#공통-상태와-오류-계약)를 따른다.
+News는 최신 기사 목록과 구조화된 본문을 제공하고 본문의 Team·Player를 앱 Detail로 연결하는 Phase 1 기능이다. 서버·앱 구현과 자동화 검증은 완료됐고, 앱 화면은 v3 디자인(`.fig` `10`·`11`)을 적용했다(2026-11-12). 목록 `publishedDate`는 앱만 받을 준비가 됐고 서버 구현은 남아 있다. 실기기 TalkBack·VoiceOver 확인은 남아 있다. 공통 pagination·refresh·오류 계약은 [Feature Guide](../README.md#공통-상태와-오류-계약)를 따른다.
 
 ## MVP 범위
 

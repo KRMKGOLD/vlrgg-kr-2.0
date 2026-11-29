@@ -184,7 +184,7 @@ internal fun MatchDateGroup.displayDateLabel(currentYear: Int): String =
 /** 목록의 시각은 vlr.gg가 서울 요청에 렌더한 한국 시간이다(기능 문서 날짜·시간 계약). */
 internal const val MATCHES_TIME_ZONE_LABEL = "한국 시간"
 
-/** 날짜 그룹은 흰 섹션이며, 그룹 사이는 8dp `canvas`로 띄운다(`.pen` 20-1). */
+/** 날짜 그룹은 흰 섹션이며, 그룹 사이는 8dp `canvas`로 띄운다(`.fig` 20-1). */
 private fun androidx.compose.foundation.lazy.LazyListScope.matchGroup(
     group: MatchDateGroup,
     isFirst: Boolean,

@@ -153,7 +153,7 @@ internal fun MyPageContent(
                 // the first column, which would wrap the two tiles' names differently.
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val teamCellWidth = constraints.maxWidth / TeamTilesPerRow
-                    // White sections on the canvas, 8dp apart (`.pen` 30-1). A two-column grid keeps
+                    // White sections on the canvas, 8dp apart (`.fig` 30-1). A two-column grid keeps
                     // every team tile and player row its own keyed item, so removing a favorite above
                     // the viewport does not move the tiles being viewed. Only team tiles take one cell.
                     LazyVerticalGrid(
@@ -381,7 +381,7 @@ private fun Modifier.sectionLoading(description: String): Modifier = semantics {
     progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
 }
 
-/** Placeholder for a player identity row (`.pen` 30-2 `Row skeleton`). */
+/** Placeholder for a player identity row (`.fig` 30-2 `Row skeleton`). */
 @Composable
 private fun PlayerRowSkeleton() {
     Row(
@@ -406,7 +406,7 @@ private fun PlayerRowSkeleton() {
     }
 }
 
-/** `info` note under the sections: favorites live only on this device (`.pen` 30-1). */
+/** `info` note under the sections: favorites live only on this device (`.fig` 30-1). */
 @Composable
 private fun StorageNote() {
     Row(

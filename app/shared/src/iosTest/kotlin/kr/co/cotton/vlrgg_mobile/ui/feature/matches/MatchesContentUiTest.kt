@@ -627,7 +627,7 @@ class MatchesContentUiTest {
             .assertIsDisplayed()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "경기 목록 불러오는 중"))
         onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(0)
-        // 상단 12dp + 86dp 행 5개(.pen 20-3)
+        // 상단 12dp + 86dp 행 5개(.fig 20-3)
         onNodeWithTag(MATCHES_LOADING_TAG).assertHeightIsAtLeast(12.dp + 86.dp * 5)
     }
 

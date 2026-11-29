@@ -36,7 +36,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** v3 About (`.pen` 70): sections, version chip, link rows, failure Snackbar, large fonts and RTL. */
+/** v3 About (`.fig` 70): sections, version chip, link rows, failure Snackbar, large fonts and RTL. */
 @OptIn(ExperimentalTestApi::class)
 class AboutV3UiTest {
     @Test

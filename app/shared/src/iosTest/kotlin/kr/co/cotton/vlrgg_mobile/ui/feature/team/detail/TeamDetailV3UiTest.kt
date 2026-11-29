@@ -54,7 +54,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** v3 team detail (`.pen` 50): Korean sections and dates, canvas gaps, large fonts, RTL and favorite rollback. */
+/** v3 team detail (`.fig` 50): Korean sections and dates, canvas gaps, large fonts, RTL and favorite rollback. */
 @OptIn(ExperimentalTestApi::class)
 class TeamDetailV3UiTest {
 
@@ -136,7 +136,7 @@ class TeamDetailV3UiTest {
         ).forEach { (tag, message) ->
             scrollToTag(tag)
             onNode(hasText(message) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).assertExists()
-            // `.pen` 50-4: an empty section shows no count.
+            // `.fig` 50-4: an empty section shows no count.
             onNode(hasText("0") and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).assertDoesNotExist()
         }
     }
@@ -272,13 +272,13 @@ class TeamDetailV3UiTest {
                 )
             }
 
-            // `.pen` 50-6: an add failure leaves the outline star and a retry Snackbar.
+            // `.fig` 50-6: an add failure leaves the outline star and a retry Snackbar.
             onNodeWithTag(TEAM_DETAIL_FAVORITE_OUTLINE_TAG).assertIsDisplayed()
             onNodeWithText("즐겨찾기 추가에 실패했습니다.").assertIsDisplayed()
             onNodeWithText("재시도").performClick()
             assertEquals(1, retries)
 
-            // `.pen` 50-7: a remove failure restores the filled star.
+            // `.fig` 50-7: a remove failure restores the filled star.
             favorite = TeamFavoriteUiState(isRestored = true, isFavorite = true, failedIntent = TeamFavoriteMutationIntent.Remove)
             waitForIdle()
             onNodeWithTag(TEAM_DETAIL_FAVORITE_FILLED_TAG).assertIsDisplayed()
