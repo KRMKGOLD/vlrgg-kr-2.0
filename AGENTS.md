@@ -135,7 +135,7 @@ Opus 5.5 High  Sonnet 5.5 High   Luna 6 Max
                       ▼
           ┌───────────────────────┐
           │  Integrate / Verify   │
-          │   GPT-6 Astra xHigh   │
+          │  GPT-6.2 Astra xHigh  │
           └───────────┬───────────┘
                       │
                       ├──── FAIL ────► Re-plan / Re-route
@@ -145,7 +145,7 @@ Opus 5.5 High  Sonnet 5.5 High   Luna 6 Max
                       │
                       ▼
                  [Reviewer]
-              GPT-6 Astra xHigh
+             GPT-6.2 Astra xHigh
            Ponytail + Codex Review
                       │
                       ▼
