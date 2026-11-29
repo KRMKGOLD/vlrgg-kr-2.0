@@ -218,6 +218,34 @@ class VlrMatchesParserTest {
     }
 
     @Test
+    fun `reads the header score wrapped in nested sp-hide markup in team order`() {
+        data class Case(val fixture: String, val status: MatchStatusSource, val home: Int?, val away: Int?)
+
+        listOf(
+            Case("detail-completed-sp-hide-home-win.html", MatchStatusSource.COMPLETED, 2, 0),
+            Case("detail-completed-sp-hide-away-win.html", MatchStatusSource.COMPLETED, 1, 2),
+            Case("detail-live-sp-hide.html", MatchStatusSource.LIVE, 1, 0),
+        ).forEach { case ->
+            val detail = parser.parseDetail(fixtureHtml(case.fixture), "795389")
+
+            assertEquals(case.status, detail.summary.status, case.fixture)
+            assertEquals(case.home, detail.summary.homeScore, case.fixture)
+            assertEquals(case.away, detail.summary.awayScore, case.fixture)
+            assertEquals("Bo3", detail.seriesFormat, case.fixture)
+        }
+    }
+
+    @Test
+    fun `does not read an upcoming placeholder dash or the sp-alt vs text as a score`() {
+        val upcoming = parser.parseDetail(fixtureHtml("detail-upcoming-placeholder.html"), "792046")
+
+        assertEquals(MatchStatusSource.UPCOMING, upcoming.summary.status)
+        assertNull(upcoming.summary.homeScore)
+        assertNull(upcoming.summary.awayScore)
+        assertEquals("Bo3", upcoming.seriesFormat)
+    }
+
+    @Test
     fun `ignores blank detail notes and accepts canonical VLR link query fragments`() {
         val detail = parser.parseDetail(fixtureHtml("detail-parser-boundaries.html"), "709685")
 
