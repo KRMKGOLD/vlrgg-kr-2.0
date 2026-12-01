@@ -110,7 +110,9 @@ KMP Client는 가공된 데이터를 기반으로 대회 정보 및 팀, 선수 
 ### Agentic Workflow
 
 - 사용자가 별도 실행 방식을 지정하지 않으면 기능 구현·버그 수정·리팩터링 요청은 Orca orchestration으로 아래 흐름을 실행한다. 사용자가 `AGENTS.md`나 Orca를 매번 언급할 필요는 없다.
-- 요청을 받은 에이전트가 Orca의 총괄 에이전트 실행을 연결한다. 작업 배분·진행 추적·결과 회수는 에이전트가 담당하며, 사용자에게 에이전트 사이의 지시·결과 전달을 맡기지 않는다.
+- 요청을 받은 에이전트가 Orca에서 Planner·Orchestrator 실행을 연결한다. 작업 배분·진행 추적·결과 회수는 에이전트가 담당하며, 사용자에게 에이전트 사이의 지시·결과 전달을 맡기지 않는다.
+- Planner는 조사·계획·수용 기준 체크리스트·Worker 명세까지만 맡는다. Orchestrator는 그 계획으로 Worker 실행, merge, 지적 판정, 재작업 배분, PR·CI 확인을 맡는다. 계획을 바꿔야 하는 FAIL이면 Orchestrator가 Planner에게 재계획을 맡긴다.
+- Worker는 난이도 구분 없이 같은 모델로 실행한다. Explorer는 검색과 간단한 computer use만 맡고, 무엇을 찾을지는 Explorer를 부르는 역할이 정한다.
 - 필요한 역할만 실행하고 독립적인 작업만 병렬로 진행한다. 작은 구현 작업은 Worker 한 명과 Verify, Reviewer로 진행한다. `app`·`server`처럼 모듈이 나뉘는 작업은 Worker도 모듈 단위로 나누고, 각 Worker는 해당 모듈의 `AGENTS.md`를 따른다.
 - 질문·설명·조사, 단순 문서나 설정 수정은 직접 처리한다.
 - 모델·추론 수준은 실제 실행에 적용됐는지 확인한다. Orca나 지정 모델을 사용할 수 없으면 원인을 알리고, 다른 방식으로 실행한 것을 이 흐름의 실행으로 보고하지 않는다.
@@ -120,18 +122,21 @@ KMP Client는 가공된 데이터를 기반으로 대회 정보 및 팀, 선수 
                       │
                       ▼
         ┌───────────────────────────┐
-        │  Planner / Orchestrator   │
+        │          Planner          │
+        │      Opus 5.5 xHigh       │
+        └─────────────┬─────────────┘
+                      │ plan + acceptance checklist
+                      ▼
+        ┌───────────────────────────┐
+        │       Orchestrator        │
         │      Opus 5.5 xHigh       │
         └─────────────┬─────────────┘
                       │
-      ┌───────────────┼───────────────┐
-      │               │               │
-      ▼               ▼               ▼
-   Complex          Easy         Explorer /
-   Worker          Worker        Researcher
-Opus 5.5 High  Sonnet 5.5 High   Luna 6 Max
-      │               │               │
-      └───────────────┼───────────────┘
+                      ├──────────► Explorer (any role, when needed)
+                      │            Luna 6 Max
+                      ▼            search · simple computer use
+                 Worker × N
+               Opus 5.5 High
                       │
                       ▼
              Merge (Orchestrator)
@@ -139,7 +144,7 @@ Opus 5.5 High  Sonnet 5.5 High   Luna 6 Max
           ┌───────────┴───────────┐
           ▼                       ▼
       [Verify]               [Reviewer]
- GPT-6.2 Astra xHigh     GPT-6.2 Astra xHigh
+ GPT-6.2 Astra High      GPT-6.2 Astra xHigh
    Checklist items     Ponytail + Codex Review
           │                       │
           └───────────┬───────────┘
@@ -147,10 +152,9 @@ Opus 5.5 High  Sonnet 5.5 High   Luna 6 Max
              Orchestrator triage
            (accept / rebut / defer)
                       │
-                      ├── accept ──► Re-plan / Re-route ──► Worker
-                      │              Opus 5.5 xHigh
-                      │              (same session re-checks
-                      │               the fixed diff and findings)
+                      ├── accept ──► Worker rework
+                      │              (Planner re-plans if the plan changes;
+                      │               same session re-checks the fixed diff)
                       ▼
            Commit / Push / Create PR
                       │
