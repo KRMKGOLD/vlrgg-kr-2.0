@@ -83,7 +83,7 @@ KMP Client는 가공된 데이터를 기반으로 대회 정보 및 팀, 선수 
 - Shared Android host test: `./gradlew :app:shared:testAndroidHostTest`
 - Shared iOS test: `./gradlew :app:shared:iosSimulatorArm64Test`
 - 변경 후 가능한 가장 좁은 테스트를 먼저 실행하고, 모듈 경계를 건드렸다면 관련 Gradle task를 추가로 실행한다.
-- 전체 플랫폼 검증은 PR CI(`.github/workflows/ci.yml`)가 변경 경로에 맞춰 실행한다.
+- 플랫폼 검증은 PR CI(`.github/workflows/ci.yml`)가 변경 경로에 해당하는 플랫폼만 골라 실행한다. CI 명령은 위 목록과 일부 다르다(예: Android는 `assembleDebug` 대신 단위 테스트와 lint).
 
 ## Documentation Workflow
 
@@ -152,11 +152,11 @@ KMP Client는 가공된 데이터를 기반으로 대회 정보 및 팀, 선수 
              Orchestrator triage
            (accept / rebut / defer)
                       │
-                      ├── accept ──► Worker rework
+                      ├── accept ──► Worker rework ──► re-merge
                       │              (Planner re-plans if the plan changes;
                       │               same session re-checks the fixed diff)
                       ▼
-           Commit / Push / Create PR
+               Push / Create PR
                       │
                       ▼
                 CI verify PASS
@@ -169,23 +169,23 @@ KMP Client는 가공된 데이터를 기반으로 대회 정보 및 팀, 선수 
 단계별 규칙:
 
 1. **계획:** Planner는 수용 기준 체크리스트를 만들고, 항목마다 경계 케이스와 확인 방법(테스트 또는 실제 동작 확인)을 적는다. Worker별 담당 파일이 겹치지 않게 나누고, `app`·`server` 사이 API 응답 형태처럼 모듈을 넘는 계약은 계획에서 고정한다.
-2. **구현:** Worker는 체크리스트의 경계 케이스 테스트를 먼저 쓰고, 담당 모듈의 가장 좁은 테스트를 실행한다. 전체 Gradle 검증은 PR CI가 맡는다.
-3. **통합:** 별도 역할 없이 Orchestrator가 Worker branch를 merge만 한다. Worker가 한 명이면 생략한다. 재작업 커밋은 그대로 쌓고, 커밋 정리는 PR 직전에 한 번만 한다.
+2. **구현:** Worker는 체크리스트의 경계 케이스 테스트를 먼저 쓰고, 담당 모듈의 가장 좁은 테스트를 실행한 뒤 작업을 자기 branch에 commit해서 넘긴다. 변경 경로에 해당하는 플랫폼 검증은 PR CI가 맡는다.
+3. **통합:** 별도 역할 없이 Orchestrator가 Worker branch를 merge만 한다. 재작업 커밋도 같은 방식으로 다시 merge한다. Worker가 한 명이면 merge 없이 그 branch를 그대로 쓴다. 재작업 커밋은 그대로 쌓고, 커밋 정리는 PR 직전에 한 번만 한다.
 4. **Verify와 Review:** 서로 의존하지 않으므로 병렬로 실행한다.
-   - Verify는 체크리스트 항목마다 PASS/FAIL과 증거를 보고한다. CI가 확인하지 못하는 실제 동작(서버 응답·fixture 대조, 앱 화면)을 확인한다. 전체 Gradle은 다시 돌리지 않고, 항목 확인에 필요한 테스트만 좁게 실행한다. 체크리스트 밖에서 찾은 결함은 지적으로 보고한다.
-   - 문서·설정 변경과 동작이 바뀌지 않는 리팩터링에서는 Verify를 생략한다.
+   - Verify는 체크리스트 항목마다 계획에 적힌 확인 방법으로 PASS/FAIL과 증거를 보고한다. 실제 동작 확인(서버 응답·fixture 대조, 앱 화면)은 확인 방법이 그렇게 정해진 항목에만 한다. 전체 Gradle은 다시 돌리지 않고, 항목 확인에 필요한 테스트만 좁게 실행한다. 확인하다 발견한 체크리스트 밖 결함은 지적으로 보고한다.
+   - 변경 전체가 문서·설정이거나 동작이 바뀌지 않는 리팩터링이면 Verify를 생략한다. 기능 변경과 문서 변경이 함께 있으면 생략하지 않는다.
    - Reviewer는 아래 Review 절을 따른다.
 5. **판정:** Verify FAIL과 Verify·Reviewer의 지적은 Orchestrator가 하나씩 수용·반박·보류로 판정하고 기록한다. 심각도(P1·P2 포함)만으로 자동 FAIL 처리하지 않는다.
    - 수용: 해당 Worker에게 재작업을 맡긴다.
-   - 반박: 같은 Verify·Reviewer 세션에 근거를 보내 다시 논의한다(Orca는 `orca orchestration send --to dispatch:<id>`로 끝난 worker를 다시 깨운다). 합의되지 않으면 Orchestrator가 정해 기록한다.
+   - 반박: 같은 Verify·Reviewer 세션에 근거를 보내 다시 논의한다(Orca는 `orca orchestration send --to dispatch:<id> --subject "<제목>" --body "<근거>"`로 끝난 worker를 다시 깨운다). 합의되지 않으면 Orchestrator가 정해 기록한다.
    - 보류: 요청 범위 밖이면 후속 과제로 남긴다.
    - 명세가 모호해 제품 결정이 필요하면 사용자에게 묻는다.
-6. **재확인:** 재작업 뒤에는 같은 Verify·Reviewer 세션이 실패 항목, 수용한 지적, 고친 diff만 다시 확인한다. 전체 diff를 처음부터 다시 보지 않는다. 세션 컨텍스트가 부족해 새 worker를 띄울 때는 이전 지적 목록과 판정 기록을 넘겨 같은 범위만 보게 한다.
-7. **PR과 CI:** 판정과 재확인이 끝나면 commit·push 후 PR을 생성하고 CI `verify` 통과를 확인한다. CI가 실패하면 Orchestrator가 원인을 확인해 해당 Worker에게 맡긴다.
+6. **재확인:** 재작업 뒤에는 같은 Verify·Reviewer 세션이 실패 항목, 수용한 지적, 고친 diff만 다시 확인한다. 전체 diff를 처음부터 다시 보지 않는다. 컨텍스트 소진 등으로 기존 세션을 이어 쓸 수 없을 때만 새 worker를 띄우고, 이전 지적 목록·판정 기록·고친 diff를 넘겨 같은 범위만 보게 한다.
+7. **PR과 CI:** 판정과 재확인이 끝나면 push 후 PR을 생성하고 CI `verify` 통과를 확인한다. CI가 실패하면 Orchestrator가 원인을 확인해 해당 Worker에게 맡긴다.
 
 ### Review
 
-- PR 생성 전에 Reviewer 리뷰를 받고 모든 지적의 판정을 마친다. Reviewer는 Ponytail Review와 Codex Review로 구성한다.
+- PR 생성 전에 Reviewer 리뷰를 받고 모든 지적의 판정을 마친다. Reviewer는 Ponytail Review와 Codex Review로 구성한다. 리뷰 전에 PR에 넣을 변경(새 파일 포함)을 commit한다.
 - Reviewer는 `docs/app-arch/`·`docs/architecture/`의 아키텍처 규칙, `docs/feature/`의 기능 범위·수용 기준, UI 변경 시 `DESIGN.md`를 기준으로 확인한다.
 - Reviewer는 PASS/FAIL을 정하지 않고 지적마다 심각도와 근거(`file:line`, 재현 방법)를 보고한다. 반영 여부는 Orchestrator가 판정한다.
 - 전체 diff를 보는 `codex review --base <기준 커밋>`은 첫 리뷰에서만 실행한다. 재리뷰는 고친 diff와 해당 지적만 본다.
