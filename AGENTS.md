@@ -99,7 +99,7 @@ KMP Client는 가공된 데이터를 기반으로 대회 정보 및 팀, 선수 
 
 ## Agent Workflow
 
-- 관련 코드·문서 확인 → 구현 → 관련 검증 → 리뷰 → PR 생성·CI 통과 확인·결과 보고 순서로 진행한다.
+- 관련 코드·문서 확인 → 구현 → 관련 검증 → 리뷰 → PR 생성 → CI 통과와 Connector 리뷰 처리 확인 → 결과 보고 순서로 진행한다.
 - 작업 전 관련 모듈의 `AGENTS.md`를 확인하고, 구현 전 현재 코드 구조와 기존 패턴을 먼저 읽는다.
 - 불필요한 새 abstraction이나 dependency를 추가하지 않는다.
 - 요청 범위의 로컬 수정·검증은 자율적으로 진행하고, 사용자가 만든 변경은 보존하며 되돌리지 않는다.
@@ -109,87 +109,56 @@ KMP Client는 가공된 데이터를 기반으로 대회 정보 및 팀, 선수 
 
 ### Agentic Workflow
 
-- 사용자가 별도 실행 방식을 지정하지 않으면 기능 구현·버그 수정·리팩터링 요청은 Orca orchestration으로 아래 흐름을 실행한다. 사용자가 `AGENTS.md`나 Orca를 매번 언급할 필요는 없다.
-- 요청을 받은 에이전트가 Orca에서 Planner·Orchestrator 실행을 연결한다. 작업 배분·진행 추적·결과 회수는 에이전트가 담당하며, 사용자에게 에이전트 사이의 지시·결과 전달을 맡기지 않는다.
-- Planner는 조사·계획·수용 기준 체크리스트·Worker 명세까지만 맡는다. Orchestrator는 그 계획으로 Worker 실행, merge, 지적 판정, 재작업 배분, PR·CI 확인을 맡는다. 계획을 바꿔야 하는 FAIL이면 Orchestrator가 Planner에게 재계획을 맡긴다.
-- Worker는 난이도 구분 없이 같은 모델로 실행한다. Explorer는 검색과 간단한 computer use만 맡고, 무엇을 찾을지는 Explorer를 부르는 역할이 정한다.
-- 필요한 역할만 실행하고 독립적인 작업만 병렬로 진행한다. 작은 구현 작업은 Worker 한 명과 Verify, Reviewer로 진행한다. `app`·`server`처럼 모듈이 나뉘는 작업은 Worker도 모듈 단위로 나누고, 각 Worker는 해당 모듈의 `AGENTS.md`를 따른다.
-- 질문·설명·조사, 단순 문서나 설정 수정은 직접 처리한다.
-- 모델·추론 수준은 실제 실행에 적용됐는지 확인한다. Orca나 지정 모델을 사용할 수 없으면 원인을 알리고, 다른 방식으로 실행한 것을 이 흐름의 실행으로 보고하지 않는다.
+기능 구현·버그 수정·리팩터링은 별도 지시가 없으면 Orca orchestration으로 진행한다. 질문·설명·조사와 단순 문서·설정 수정은 직접 처리한다. PR을 만들 때는 변경 종류와 관계없이 아래 리뷰 절차를 따른다.
 
-```text
-                 User Query
-                      │
-                      ▼
-        ┌───────────────────────────┐
-        │          Planner          │
-        │      Opus 5.5 xHigh       │
-        └─────────────┬─────────────┘
-                      │ plan + acceptance checklist
-                      ▼
-        ┌───────────────────────────┐
-        │       Orchestrator        │
-        │      Opus 5.5 xHigh       │
-        └─────────────┬─────────────┘
-                      │
-                      ├──────────► Explorer (any role, when needed)
-                      │            Luna 6 Max
-                      ▼            search · simple computer use
-                 Worker × N
-               Opus 5.5 High
-                      │
-                      ▼
-             Merge (Orchestrator)
-                      │
-          ┌───────────┴───────────┐
-          ▼                       ▼
-      [Verify]               [Reviewer]
- GPT-6.2 Astra High      GPT-6.2 Astra xHigh
-   Checklist items     Ponytail + Codex Review
-          │                       │
-          └───────────┬───────────┘
-                      ▼
-             Orchestrator triage
-           (accept / rebut / defer)
-                      │
-                      ├── accept ──► Worker rework ──► re-merge
-                      │              (Planner re-plans if the plan changes;
-                      │               same session re-checks the fixed diff)
-                      ▼
-               Push / Create PR
-                      │
-                      ▼
-                CI verify PASS
-                      │
-                      ▼
-                Final Report
-   (CodeRabbit 확인·반영과 merge는 사용자 요청 시)
-```
+요청을 받은 에이전트가 Planner와 Orchestrator를 겸하는 Neon 세션 하나를 연결한다. 이 세션이 계획부터 작업 배분, 결과 회수, 판정, PR과 CI 관리까지 맡는다. 사용자에게 에이전트 간 전달을 맡기지 않는다. Claude는 사용하지 않는다.
 
-단계별 규칙:
+| 역할 | Orca `--agent` | `--model` | `--effort` |
+|---|---|---|---|
+| Planner / Orchestrator | antigravity | gemini-4-neon | high |
+| Advisor | codex | gpt-6.3-astra | medium |
+| Worker | codex | gpt-6.2-sol | high |
+| Explorer / Researcher | antigravity | gemini-4-neon | low |
+| Verify / Device Tester / Reviewer | codex | gpt-6.3-astra | high |
 
-1. **계획:** Planner는 수용 기준 체크리스트를 만들고, 항목마다 경계 케이스와 확인 방법(테스트 또는 실제 동작 확인)을 적는다. Worker별 담당 파일이 겹치지 않게 나누고, `app`·`server` 사이 API 응답 형태처럼 모듈을 넘는 계약은 계획에서 고정한다.
-2. **구현:** Worker는 체크리스트의 경계 케이스 테스트를 먼저 쓰고, 담당 모듈의 가장 좁은 테스트를 실행한 뒤 작업을 자기 branch에 commit해서 넘긴다. 변경 경로에 해당하는 플랫폼 검증은 PR CI가 맡는다.
-3. **통합:** 별도 역할 없이 Orchestrator가 Worker branch를 merge만 한다. 재작업 커밋도 같은 방식으로 다시 merge한다. Worker가 한 명이면 merge 없이 그 branch를 그대로 쓴다. 재작업 커밋은 그대로 쌓고, 커밋 정리는 PR 직전에 한 번만 한다.
-4. **Verify와 Review:** 서로 의존하지 않으므로 병렬로 실행한다.
-   - Verify는 체크리스트 항목마다 계획에 적힌 확인 방법으로 PASS/FAIL과 증거를 보고한다. 실제 동작 확인(서버 응답·fixture 대조, 앱 화면)은 확인 방법이 그렇게 정해진 항목에만 한다. 전체 Gradle은 다시 돌리지 않고, 항목 확인에 필요한 테스트만 좁게 실행한다. 확인하다 발견한 체크리스트 밖 결함은 지적으로 보고한다.
-   - 변경 전체가 문서·설정이거나 동작이 바뀌지 않는 리팩터링이면 Verify를 생략한다. 기능 변경과 문서 변경이 함께 있으면 생략하지 않는다.
-   - Reviewer는 아래 Review 절을 따른다.
-5. **판정:** Verify FAIL과 Verify·Reviewer의 지적은 Orchestrator가 하나씩 수용·반박·보류로 판정하고 기록한다. 심각도(P1·P2 포함)만으로 자동 FAIL 처리하지 않는다.
-   - 수용: 해당 Worker에게 재작업을 맡긴다.
-   - 반박: 같은 Verify·Reviewer 세션에 근거를 보내 다시 논의한다(Orca는 `orca orchestration send --to dispatch:<id> --subject "<제목>" --body "<근거>"`로 끝난 worker를 다시 깨운다). 합의되지 않으면 Orchestrator가 정해 기록한다.
-   - 보류: 요청 범위 밖이면 후속 과제로 남긴다.
-   - 명세가 모호해 제품 결정이 필요하면 사용자에게 묻는다.
-6. **재확인:** 재작업 뒤에는 같은 Verify·Reviewer 세션이 실패 항목, 수용한 지적, 고친 diff만 다시 확인한다. 전체 diff를 처음부터 다시 보지 않는다. 컨텍스트 소진 등으로 기존 세션을 이어 쓸 수 없을 때만 새 worker를 띄우고, 이전 지적 목록·판정 기록·고친 diff를 넘겨 같은 범위만 보게 한다.
-7. **PR과 CI:** 판정과 재확인이 끝나면 push 후 PR을 생성하고 CI `verify` 통과를 확인한다. CI가 실패하면 Orchestrator가 원인을 확인해 해당 Worker에게 맡긴다.
+- 필요한 역할만 별도 세션으로 실행한다. Orca 실행 기록에서 모델과 추론 수준을 확인한다. 사용할 수 없거나 확인되지 않으면 사유를 알리고 대체 실행을 지정 구성으로 보고하지 않는다.
+- 아키텍처 변경, 모듈 간 계약 변경, 보안 관련 판단, 반복 실패 시 Advisor에게 반드시 자문한다. 그 밖의 복잡한 판단은 Neon이 필요할 때 자문한다. 최종 판단은 아래 이견 처리 규칙에 따라 Neon이 맡는다.
+- Explorer는 저장소 탐색, Researcher는 외부 자료와 공식 문서 조사를 담당한다.
 
-### Review
+### 구현과 검증
 
-- PR 생성 전에 Reviewer 리뷰를 받고 모든 지적의 판정을 마친다. Reviewer는 Ponytail Review와 Codex Review로 구성한다. 리뷰 전에 PR에 넣을 변경(새 파일 포함)을 commit한다.
-- Reviewer는 `docs/app-arch/`·`docs/architecture/`의 아키텍처 규칙, `docs/feature/`의 기능 범위·수용 기준, UI 변경 시 `DESIGN.md`를 기준으로 확인한다.
-- Reviewer는 PASS/FAIL을 정하지 않고 지적마다 심각도와 근거(`file:line`, 재현 방법)를 보고한다. 반영 여부는 Orchestrator가 판정한다.
-- 전체 diff를 보는 `codex review --base <기준 커밋>`은 첫 리뷰에서만 실행한다. 재리뷰는 고친 diff와 해당 지적만 본다.
-- PR을 생성하고 CI `verify` 통과를 확인하면 멈춘다. CI가 실패한 PR은 병합 가능하다고 보고하지 않는다. CodeRabbit 리뷰는 사용자가 요청할 때 확인하고, 지적별 타당성을 판단해 사용자 확인 후 반영·push한다.
+1. Neon은 수용 기준별 경계 사례와 확인 방법을 정한다. 모듈 간 API 계약을 먼저 확정하고 Worker별 담당 파일이 겹치지 않게 나눈다.
+2. Worker는 경계 사례 테스트를 먼저 작성하고 구현 후 담당 모듈의 가장 좁은 테스트를 실행해 자기 브랜치에 커밋한다. 독립 작업만 별도 워크트리에서 병렬로 진행한다.
+3. Neon은 Worker 브랜치를 통합한다. 한 명이면 해당 브랜치를 그대로 사용한다. 재작업도 같은 방식으로 통합하고 커밋 정리는 PR 직전에 한 번만 한다.
+4. 통합 후 아래 역할을 병렬 실행한다. 필요한 검증과 재작업을 마친 뒤 PR을 생성한다. CI 실패와 검증 실패는 원인을 확인해 담당 Worker에게 돌려보낸다. 계획 변경이 필요하면 Neon이 계획을 갱신한다.
+
+| 역할 | 실행 조건과 확인 범위 |
+|---|---|
+| Verify | 수용 기준별로 필요한 코드·테스트·서버 응답 등을 확인하고 PASS/FAIL과 근거를 남긴다. 전체 Gradle 검증은 CI에 맡긴다. 문서·설정만 변경하거나 동작을 유지하는 리팩터링이면 생략한다. |
+| Device Tester | 앱 UI나 사용자 동작이 바뀌면 Android 에뮬레이터와 iOS 시뮬레이터에서 해당 흐름을 확인한다. E2E 테스트가 도입되면 앱·서버 기능 변경, 버그 수정, 리팩터링마다 E2E를 실행한다. 문서·설정만 변경하면 생략한다. 기기 조작은 adb·simctl 또는 Orca computer를 사용한다. |
+| Reviewer | PR에 포함할 새 파일까지 커밋한 뒤 Ponytail Review와 Codex Review를 수행한다. 전체 diff는 최초 한 번만 `codex exec review --model gpt-6.3-astra -c model_reasoning_effort=high --base <기준 커밋>`으로 확인한다. |
+
+검증 중 발견한 범위 밖 결함도 보고한다. 필수 검증을 실행하지 못하면 사유와 미확인 범위를 남긴다. 재작업 후 같은 세션에서 실패한 항목, 기존 지적과 수정한 diff만 재확인한다. 세션을 이어갈 수 없을 때만 기존 판정과 수정 범위를 새 세션에 넘긴다.
+
+## Code Review Rules
+
+- 한국어로 지적마다 심각도, 파일과 줄 번호, 재현 조건과 영향을 보고한다. 로컬 Reviewer는 PASS/FAIL 판정을 내리지 않는다.
+- `docs/app-arch/`, `docs/architecture/`, `docs/feature/`와 UI 변경 시 `DESIGN.md`를 기준으로 검토한다.
+- 앱은 공통 코드 우선, 단일 UiState와 StateFlow, 화면과 Content 분리, Navigation 3와 Metro DI 경계를 확인한다. 서버는 route·service·parser·DTO 분리와 오류 응답의 내부 정보 노출 여부를 확인한다. Gradle 변경은 버전 카탈로그와 모듈 경계, 불필요한 의존성을 확인한다.
+
+### 지적 처리
+
+Neon은 검증과 PR 전후 리뷰 지적을 건별로 판정하고 근거를 기록한다. 같은 지적은 PR 생성이나 재푸시 후에도 재작업 횟수를 이어 간다.
+
+- **P0·P1**은 해결될 때까지 횟수 제한 없이 수정·재검증한다. 오탐이 의심되면 Advisor와 재검토한다. 오탐에 합의하면 근거를 남기고 종결하고, 이견이 남으면 사용자에게 묻는다. 미해결 상태에서는 완료로 보고하지 않는다.
+- **P2·P3**은 Neon이 수정 여부를 정하고 건별 최대 2회 재작업한다. 수정하지 않거나 두 번 후에도 남은 건은 기존 GitHub 이슈를 찾아 재사용하고 없으면 등록한다. 사용자에게 이슈 링크와 판단 근거를 전달한다.
+- 수용한 수정은 담당 Worker에게 맡긴다. 로컬 지적에 반박할 때는 같은 세션에 근거를 보내 재논의한다. 종료된 Orca 세션은 `orca orchestration send --to dispatch:<id> --subject "<제목>" --body "<근거>"`로 이어 간다.
+
+### PR과 완료 기준
+
+- PR 생성 후 CI `verify`와 GitHub Codex Connector 자동 리뷰를 병렬로 확인한다. Connector에서 모델과 추론 수준을 지정할 수 있을 때만 GPT-6.3 Astra High를 설정한다. 로컬 Reviewer 설정은 Connector에 적용되지 않는다.
+- 현재 PR head에 대한 리뷰 결과가 10분 동안 없으면 `@codex review` 댓글로 한 번만 재요청한다. 추가 10분이 지나도 결과가 없으면 미완료로 보고한다. 요청 접수 반응이나 이전 커밋의 결과만으로 완료 처리하지 않는다.
+- 수정 후 같은 PR에 push하고 새 head에서 CI와 Connector 리뷰를 다시 확인한다. 최신 head의 CI `verify` 통과와 Connector 리뷰 처리까지 확인한 뒤 PR 링크, 검증 결과와 후속 이슈를 보고한다. CI가 실패하면 병합 가능하다고 보고하지 않는다. 병합은 사용자가 요청할 때만 진행한다.
 
 ## Commit and PR Rules
 
